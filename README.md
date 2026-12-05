@@ -4,7 +4,7 @@ Discover. Install. Stay connected.
 
 The official, first-party GoreeCloud software distribution platform. I will build a native, open-source, self-hostable catalog for GoreeCloud applications, services, utilities, extensions and assets, with verified installation, updates, publication and authorized service deployment.
 
-**Status:** 0.1.0-dev source-only catalog foundation. The new FastAPI read-only catalog and React/TypeScript web client expose four manually curated first-party source listings. All packages, downloads, installation, publishing, private data and service deployments are disabled. Earlier preview source and release records require reconciliation; no production or Stable qualification is claimed.
+**Status:** 0.2.0-dev source-only catalog foundation. The new FastAPI read-only catalog and React/TypeScript web client expose four manually curated first-party source listings. All packages, downloads, installation, release publication, private user data and service deployments are disabled. Optional PostgreSQL persistence and a scoped local-development publisher metadata staging API are available when explicitly configured. Earlier preview source and release records require reconciliation; no production or Stable qualification is claimed.
 
 ## Local development
 Use Python 3.12 and Node.js 24. Install the exact recorded dependency versions in an isolated environment:
@@ -33,7 +33,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-This is not a deployment recipe. The web build needs an explicitly configured same-origin API service. PWA installation, GC UI integration, PostgreSQL, production authorization, artifact custody and native packages remain planned.
+This is not a deployment recipe. The web build needs an explicitly configured same-origin API service. See [durable catalog and publisher staging](docs/DURABLE-CATALOG-AND-PUBLISHER.md) for the optional local PostgreSQL and publisher harness. PWA installation, GC UI integration, production authorization, artifact custody and native packages remain planned.
 
 ## Documentation
 
@@ -41,6 +41,7 @@ This is not a deployment recipe. The web build needs an explicitly configured sa
 - [Features](docs/FEATURES.md)
 - [Objectives](docs/OBJECTIVES.md)
 - [Catalog security boundary](docs/CATALOG-SECURITY.md)
+- [Durable catalog and publisher staging](docs/DURABLE-CATALOG-AND-PUBLISHER.md)
 
 ## License
 

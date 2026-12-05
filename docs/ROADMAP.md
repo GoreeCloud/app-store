@@ -2,7 +2,7 @@
 
 Status: Development foundation candidate, 2026-12-05. No delivery deadlines assigned.
 
-Initial progress: original, read-only catalog schema/API and React web client with local contract and browser tests. Source lineage and rights, signed manifest architecture, durable storage, production routing and remaining acceptance gates stay open.
+Initial progress: original, read-only catalog schema/API and React web client with local contract and browser tests. Source lineage and rights, signed manifest architecture, production storage/role qualification, production routing and remaining acceptance gates stay open.
 
 1. Reconcile former source, licensing and release evidence; define signed catalog schema and threat model.
 2. Deliver self-hosted FastAPI/PostgreSQL service and React/TypeScript web/PWA.
@@ -13,3 +13,6 @@ Initial progress: original, read-only catalog schema/API and React web client wi
 7. Add collections, authorized device management and deployment studio.
 8. Add platform-compliant Windows, macOS, iOS and browser companions, then justified TV/wearables.
 9. Qualify Stable and Anchor separately with evidence, accessibility, recovery and security acceptance.
+
+
+Development increment 0.2.0-dev: optional durable PostgreSQL catalog, Alembic migration, scoped local-development publisher metadata staging and versioned prerelease manifest. Actual artifact admission, cryptographic trust, production Identity and deployment remain pending.

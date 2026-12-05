@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Provenance Sha256",
+          "type": "string"
+        },
+        "sbom_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sbom Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sbom_sha256",
+        "provenance_sha256"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "architecture": {
+      "enum": [
+        "arm64",
+        "x86_64",
+        "universal"
+      ],
+      "title": "Architecture",
+      "type": "string"
+    },
+    "artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Artifact Sha256",
+      "type": "string"
+    },
+    "artifact_size": {
+      "maximum": 21474836480,
+      "minimum": 1,
+      "title": "Artifact Size",
+      "type": "integer"
+    },
+    "channel": {
+      "enum": [
+        "development",
+        "alpha",
+        "beta",
+        "rc"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "evidence": {
+      "$ref": "#/$defs/Evidence"
+    },
+    "package_format": {
+      "enum": [
+        "apk",
+        "flatpak",
+        "deb",
+        "rpm",
+        "appimage"
+      ],
+      "title": "Package Format",
+      "type": "string"
+    },
+    "platform": {
+      "enum": [
+        "android",
+        "linux"
+      ],
+      "title": "Platform",
+      "type": "string"
+    },
+    "product_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "title": "Product Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source_commit": {
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Source Commit",
+      "type": "string"
+    },
+    "version": {
+      "maxLength": 64,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "product_id",
+    "version",
+    "channel",
+    "platform",
+    "architecture",
+    "package_format",
+    "source_commit",
+    "artifact_sha256",
+    "artifact_size",
+    "evidence"
+  ],
+  "title": "PackageManifest",
+  "type": "object"
+}
