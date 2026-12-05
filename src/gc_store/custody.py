@@ -116,3 +116,17 @@ class QuarantineStore(PostgresStore):
                 return self._snapshot(conn, key, record), True
         except psycopg.Error:
             raise StorageUnavailable("quarantine unavailable") from None
+
+
+    def verify_trust(self, key, bundle, policy):
+        from .trust import verify_bundle
+        try:
+            with self._connect() as conn:
+                record, _ = self._locked_submission(conn, key)
+                snapshot = self._snapshot(conn, key, record)
+                if snapshot["status"] != "digest-reviewed":
+                    raise QuarantineConflict()
+                rows = conn.execute("SELECT kind,payload FROM gc_quarantine_blob WHERE submission_id=%s",(key,)).fetchall()
+                return {"submission_id":str(key), **verify_bundle(record.manifest,{r["kind"]:r["payload"] for r in rows},bundle,policy)}
+        except psycopg.Error:
+            raise StorageUnavailable("trust storage unavailable") from None

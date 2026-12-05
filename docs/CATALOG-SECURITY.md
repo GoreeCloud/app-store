@@ -9,3 +9,5 @@ Future threat model: segregate catalog editors, CI submission, isolated artifact
 Source evidence: initial public baseline aae04fad5363ec161da2f3d50717617e6e76d893; authenticated 2026-12-05 metadata confirms public GoreeCloud app-store, launcher, boards and notebook repositories and licenses. Prior source-only preview remains unresolved; no prior code or data imported.
 
 0.3.0-dev: optional local byte quarantine and independent digest review are separate from public catalog. See [custody boundary](QUARANTINE-AND-REVIEW.md). No signature trust or artifact admission.
+
+0.4.0-dev: opt-in [development trust verification](TRUST-VERIFICATION.md) is read-only and never admits packages. No automatic trust in uploaded metadata, production signing or full updater.

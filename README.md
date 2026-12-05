@@ -4,7 +4,7 @@ Discover. Install. Stay connected.
 
 The official, first-party GoreeCloud software distribution platform. I will build a native, open-source, self-hostable catalog for GoreeCloud applications, services, utilities, extensions and assets, with verified installation, updates, publication and authorized service deployment.
 
-**Status:** 0.3.0-dev source-only catalog foundation. The new FastAPI read-only catalog and React/TypeScript web client expose four manually curated first-party source listings. All packages, downloads, installation, release publication, private user data and service deployments are disabled. Optional PostgreSQL persistence, scoped local-development publisher staging, bounded artifact quarantine and independent digest review are available when explicitly configured. Public distribution remains disabled. Earlier preview source and release records require reconciliation; no production or Stable qualification is claimed.
+**Status:** 0.4.0-dev source-only catalog foundation. The new FastAPI read-only catalog and React/TypeScript web client expose four manually curated first-party source listings. All packages, downloads, installation, release publication, private user data and service deployments are disabled. Optional PostgreSQL persistence, scoped local-development publisher staging, bounded artifact quarantine and independent digest review are available when explicitly configured. Public distribution remains disabled. Earlier preview source and release records require reconciliation; no production or Stable qualification is claimed.
 
 ## Local development
 Use Python 3.12 and Node.js 24. Install the exact recorded dependency versions in an isolated environment:
@@ -48,3 +48,5 @@ This is not a deployment recipe. The web build needs an explicitly configured sa
 New original repository content is licensed under AGPL-3.0-or-later; see [LICENSE](LICENSE). Prior source and third-party contributions require separate provenance and compatibility review before import.
 
 See [quarantine and independent review](docs/QUARANTINE-AND-REVIEW.md) for the opt-in local custody and read-only Publisher Studio preview.
+
+See [development trust verification](docs/TRUST-VERIFICATION.md) for the restricted offline TUF and signed builder evidence verifier and local Trust Center. No production signing, trust-root provisioning or release admission.

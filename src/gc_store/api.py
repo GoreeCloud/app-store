@@ -16,6 +16,8 @@ from .publisher_auth import PublisherAuth
 from .publisher_api import publisher_router
 from .custody import QuarantineStore
 from .quarantine_api import quarantine_router
+from .trust import Policy
+from .trust_api import trust_router
 
 CATALOG_PATH = Path(__file__).resolve().parents[2] / "catalog" / "products.json"
 
@@ -43,7 +45,9 @@ class Page(BaseModel):
 
 def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
                publisher_auth: PublisherAuth | None = None,
-               quarantine_enabled: bool = False) -> FastAPI:
+               quarantine_enabled: bool = False, trust_policy: Policy | None = None) -> FastAPI:
+    if trust_policy is not None and not quarantine_enabled:
+        raise ValueError("trust verification requires quarantine")
     if quarantine_enabled and (publisher_auth is None or not isinstance(store, QuarantineStore)):
         raise ValueError("quarantine requires explicit publisher and PostgreSQL configuration")
     if publisher_auth is not None and store is None:
@@ -67,7 +71,7 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
 
     app = FastAPI(
         title="GoreeCloud App Store — source catalog",
-        version="0.3.0-dev",
+        version="0.4.0-dev",
         lifespan=lifespan,
     )
 
@@ -121,6 +125,8 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
         app.include_router(publisher_router(store, publisher_auth))
         if quarantine_enabled:
             app.include_router(quarantine_router(store, publisher_auth))
+            if trust_policy is not None:
+                app.include_router(trust_router(store, publisher_auth, trust_policy))
     return app
 
 
@@ -134,7 +140,9 @@ def configured_app() -> FastAPI:
     quarantine_enabled = flag == "1"
     store = (QuarantineStore(dsn) if quarantine_enabled else PostgresStore(dsn)) if dsn else None
     auth = PublisherAuth.from_file(Path(config)) if config else None
-    return create_app(store=store, publisher_auth=auth, quarantine_enabled=quarantine_enabled)
+    policy_path = os.environ.get("GC_STORE_TRUST_POLICY")
+    policy = Policy.from_file(Path(policy_path)) if policy_path else None
+    return create_app(store=store, publisher_auth=auth, quarantine_enabled=quarantine_enabled, trust_policy=policy)
 
 
 app = configured_app()
