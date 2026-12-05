@@ -1,0 +1,13 @@
+# Roadmap
+
+Status: Planned, 2026-12-05. No delivery deadlines assigned.
+
+1. Reconcile former source, licensing and release evidence; define signed catalog schema and threat model.
+2. Deliver self-hosted FastAPI/PostgreSQL service and React/TypeScript web/PWA.
+3. Qualify signed metadata, artifact admission, publisher approval, revocation and download integrity.
+4. Build Kotlin/Compose Android client with explicit system installation consent.
+5. Build Qt Quick 6.12 Linux client with platform package adapters.
+6. Qualify CLI, API, MCP and applicable MIPS, AI, Notify and download/installer integrations.
+7. Add collections, authorized device management and deployment studio.
+8. Add platform-compliant Windows, macOS, iOS and browser companions, then justified TV/wearables.
+9. Qualify Stable and Anchor separately with evidence, accessibility, recovery and security acceptance.
