@@ -18,3 +18,5 @@ Initial progress: original, read-only catalog schema/API and React web client wi
 Development increment 0.2.0-dev: optional durable PostgreSQL catalog, Alembic migration, scoped local-development publisher metadata staging and versioned prerelease manifest. Actual artifact admission, cryptographic trust, production Identity and deployment remain pending.
 
 Development increment 0.3.0-dev: local-only bounded quarantine, digest matching, independent digest review and read-only Publisher Studio inspection. Production immutable object storage, real signatures/attestation trust, TUF, Identity, approval segregation and distribution gates remain open.
+
+Development increment 0.4.0-dev: pinned-root offline TUF metadata verification, scoped signed builder evidence and local Trust Center. Full updater, persistent rollback state, root rotation, production trust and release gates remain open.

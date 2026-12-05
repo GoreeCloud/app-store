@@ -47,7 +47,7 @@ function Studio(){
    {result&&<section className="studio-panel" aria-labelledby="receipt-title"><div className="studio-result"><div><p className="eyebrow">SUBMISSION RECEIPTS</p><h2 id="receipt-title">{statusText[result.status]}</h2></div><span className="status">Not admitted</span></div><p className="studio-id">{result.submission_id}</p>
    <div className="receipt-grid">{kinds.map(kind=>{const receipt=result.receipts.find(r=>r.kind===kind);return <article className="receipt" key={kind}><h3>{labels[kind]}</h3><span className="status">{receipt?"Digest matched":"Missing"}</span>{receipt&&<><p>{receipt.size.toLocaleString()} bytes</p><p className="studio-digest">{receipt.sha256}</p></>}</article>})}</div>
    <h3>Review</h3><p>{result.review?result.review.decision==="reviewed"?"Independent digest review recorded. This is not release approval.":"Rejected: "+result.review.reason:"No independent review recorded."}</p><p className="studio-warning">No package download, publication or installation is available from this interface.</p></section>}
-   <footer>GoreeCloud Publisher Studio · Read-only local inspection · No telemetry</footer>
+   <footer><a href="/trust.html">Trust Center</a> · GoreeCloud Publisher Studio · Read-only local inspection · No telemetry</footer>
  </main></>
 }
 createRoot(document.getElementById("root")!).render(<Studio/>);
