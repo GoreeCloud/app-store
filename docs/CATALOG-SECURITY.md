@@ -7,3 +7,5 @@ Invalid schema, duplicate IDs/JSON keys, unexpected fields, unsupported status/p
 Future threat model: segregate catalog editors, CI submission, isolated artifact quarantine, platform signature and digest verification, TUF offline root and delegated roles, independent publisher approval, immutable artifact storage, private access enforcement and revocation. Validate freshness, signer identity, rollback/freeze resistance, provenance, licensing, native consent, compatibility and recovery before enabling any download/installation route. Do not repurpose source URL as a binary endpoint. Do not accept unknown data or arbitrary publisher namespaces.
 
 Source evidence: initial public baseline aae04fad5363ec161da2f3d50717617e6e76d893; authenticated 2026-12-05 metadata confirms public GoreeCloud app-store, launcher, boards and notebook repositories and licenses. Prior source-only preview remains unresolved; no prior code or data imported.
+
+0.3.0-dev: optional local byte quarantine and independent digest review are separate from public catalog. See [custody boundary](QUARANTINE-AND-REVIEW.md). No signature trust or artifact admission.

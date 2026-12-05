@@ -17,7 +17,7 @@ from .catalog import Slug
 from .manifest import Digest
 
 _TOKEN = re.compile(r"[A-Za-z0-9_-]{43,128}", re.ASCII)
-Scope = Literal["submission:read", "submission:stage"]
+Scope = Literal["submission:read", "submission:stage", "quarantine:upload", "quarantine:review"]
 Subject = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,64}$")]
 MAX_CONFIG_BYTES = 65536
 
@@ -27,7 +27,7 @@ class Principal(BaseModel):
     subject: Subject
     token_sha256: Digest = Field(repr=False)
     products: Annotated[tuple[Slug, ...], Field(min_length=1, max_length=100)]
-    scopes: Annotated[tuple[Scope, ...], Field(min_length=1, max_length=2)]
+    scopes: Annotated[tuple[Scope, ...], Field(min_length=1, max_length=4)]
 
     @model_validator(mode="after")
     def unique_values(self) -> Principal:
