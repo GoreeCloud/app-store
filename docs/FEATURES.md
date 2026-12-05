@@ -1,7 +1,9 @@
 # Features
 
 ## Current baseline
-Documentation and license only. Historical source-only catalog, API/web and native CI records do not establish current implementation. No artifacts are admitted.
+The 0.1.0-dev catalog foundation implements a FastAPI public list and product detail API, health/readiness, strict bounded data validation, first-party source links, search, filters and pagination. The React/TypeScript client implements responsive catalog browsing, keyboard-operable details, light/dark theme, loading, empty, retry and invalid-response states. The four records are manually curated; platform labels indicate intended targets, not installation compatibility. All products explicitly report not-admitted distribution and disabled installation. No artifacts are admitted.
+
+Historical source-only catalog and native CI records do not establish current native implementation. PostgreSQL, signed release metadata, TUF, PWA, publisher workflows, native installation, GC UI/MIPS and production deployment remain unimplemented. See the catalog security boundary and qualification workflow.
 
 ## Planned
 - First-party-only catalog, product profiles, search, filters, collections, compatibility and transparent release status.

@@ -4,13 +4,43 @@ Discover. Install. Stay connected.
 
 The official, first-party GoreeCloud software distribution platform. I will build a native, open-source, self-hostable catalog for GoreeCloud applications, services, utilities, extensions and assets, with verified installation, updates, publication and authorized service deployment.
 
-**Status:** Planning baseline. Earlier development-preview records require reconciliation; this repository does not assert that software, installers, deployments or release qualification are implemented.
+**Status:** 0.1.0-dev source-only catalog foundation. The new FastAPI read-only catalog and React/TypeScript web client expose four manually curated first-party source listings. All packages, downloads, installation, publishing, private data and service deployments are disabled. Earlier preview source and release records require reconciliation; no production or Stable qualification is claimed.
+
+## Local development
+Use Python 3.12 and Node.js 24. Install the exact recorded dependency versions in an isolated environment:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.lock
+.venv/bin/python -m pytest -q
+cd web
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run build
+```
+
+For local development only, run the API from the repository root:
+
+```sh
+.venv/bin/python -m uvicorn gc_store.api:app --app-dir src --host 127.0.0.1 --port 18740
+```
+
+In another local terminal, run `cd web && npm run dev -- --port 18741 --strictPort`. Open http://127.0.0.1:18741. The Vite development proxy forwards only the API path to the loopback backend. The browser test suite manages its own loopback servers; stop any manual development servers first.
+
+```sh
+cd web
+npx playwright install chromium
+npm run test:e2e
+```
+
+This is not a deployment recipe. The web build needs an explicitly configured same-origin API service. PWA installation, GC UI integration, PostgreSQL, production authorization, artifact custody and native packages remain planned.
 
 ## Documentation
 
 - [Roadmap](docs/ROADMAP.md)
 - [Features](docs/FEATURES.md)
 - [Objectives](docs/OBJECTIVES.md)
+- [Catalog security boundary](docs/CATALOG-SECURITY.md)
 
 ## License
 
