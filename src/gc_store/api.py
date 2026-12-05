@@ -4,12 +4,16 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+import os
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Path as ApiPath, Query, Request, Response
 from pydantic import BaseModel
 
 from .catalog import Catalog, Category, Platform, Maturity, License
+from .storage import PostgresStore, Store, StorageUnavailable
+from .publisher_auth import PublisherAuth
+from .publisher_api import publisher_router
 
 CATALOG_PATH = Path(__file__).resolve().parents[2] / "catalog" / "products.json"
 
@@ -35,16 +39,28 @@ class Page(BaseModel):
     offset: int
 
 
-def create_app(catalog_path: Path = CATALOG_PATH) -> FastAPI:
+def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
+               publisher_auth: PublisherAuth | None = None) -> FastAPI:
+    if publisher_auth is not None and store is None:
+        raise ValueError("publisher requires durable storage")
+
+    def current_catalog(request: Request) -> Catalog:
+        if store is None:
+            return request.app.state.catalog
+        try:
+            return store.catalog()
+        except StorageUnavailable:
+            raise HTTPException(503, "catalog storage unavailable") from None
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # Invalid, unavailable or oversized catalog prevents readiness entirely.
-        app.state.catalog = Catalog.from_path(catalog_path)
+        app.state.catalog = store.catalog() if store is not None else Catalog.from_path(catalog_path)
         yield
 
     app = FastAPI(
         title="GoreeCloud App Store — source catalog",
-        version="0.1.0-dev",
+        version="0.2.0-dev",
         lifespan=lifespan,
     )
 
@@ -62,7 +78,7 @@ def create_app(catalog_path: Path = CATALOG_PATH) -> FastAPI:
 
     @app.get("/readyz")
     def ready(request: Request) -> dict[str, str]:
-        if not isinstance(getattr(request.app.state, "catalog", None), Catalog):
+        if not isinstance(current_catalog(request), Catalog):
             raise HTTPException(status_code=503, detail="catalog not ready")
         return {"status": "ready", "distribution": "disabled"}
 
@@ -75,7 +91,7 @@ def create_app(catalog_path: Path = CATALOG_PATH) -> FastAPI:
         limit: Annotated[int, Query(ge=1, le=100)] = 24,
         offset: Annotated[int, Query(ge=0, le=1000)] = 0,
     ) -> dict:
-        matches = request.app.state.catalog.search(q, category, platform)
+        matches = current_catalog(request).search(q, category, platform)
         return {"items": [p.listing() for p in matches[offset:offset + limit]],
                 "total": len(matches), "limit": limit, "offset": offset}
 
@@ -84,12 +100,23 @@ def create_app(catalog_path: Path = CATALOG_PATH) -> FastAPI:
         request: Request,
         product_id: Annotated[str, ApiPath(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")],
     ) -> dict:
-        product = request.app.state.catalog.get(product_id)
+        product = current_catalog(request).get(product_id)
         if product is None:
             raise HTTPException(status_code=404, detail="product not found")
         return product.listing()
 
+    if publisher_auth is not None and store is not None:
+        app.include_router(publisher_router(store, publisher_auth))
     return app
 
 
-app = create_app()
+def configured_app() -> FastAPI:
+    dsn = os.environ.get("GC_STORE_DATABASE_DSN")
+    config = os.environ.get("GC_STORE_PUBLISHER_CONFIG")
+    # JSON-only default; never silently fall back to it when database is configured.
+    store = PostgresStore(dsn) if dsn else None
+    auth = PublisherAuth.from_file(Path(config)) if config else None
+    return create_app(store=store, publisher_auth=auth)
+
+
+app = configured_app()
