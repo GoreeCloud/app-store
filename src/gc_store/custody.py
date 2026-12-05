@@ -118,16 +118,21 @@ class QuarantineStore(PostgresStore):
             raise StorageUnavailable("quarantine unavailable") from None
 
 
-    def verify_trust(self, key, bundle, policy):
+    def verify_trust(self, key, bundle, policy, subject):
         from .trust_state import TrustState
         try:
             with self._connect() as conn:
-                record, _ = self._locked_submission(conn, key)
+                record, submitter = self._locked_submission(conn, key)
                 snapshot = self._snapshot(conn, key, record)
+                reviewer = self._review(conn,key)
+                if subject==submitter or subject in {r["subject"] for r in self._receipts(conn,key)} or (reviewer and subject==reviewer["subject"]) or conn.execute("SELECT 1 FROM gc_assessment WHERE submission_id=%s AND subject=%s LIMIT 1",(key,subject)).fetchone():
+                    raise ReviewDenied()
                 if snapshot["status"] != "digest-reviewed":
                     raise QuarantineConflict()
                 rows = conn.execute("SELECT kind,payload FROM gc_quarantine_blob WHERE submission_id=%s",(key,)).fetchall()
-                return {"submission_id":str(key), **TrustState(self).verify(conn,key,record.manifest,{r["kind"]:r["payload"] for r in rows},bundle,policy)}
+                report=TrustState(self).verify(conn,key,record.manifest,{r["kind"]:r["payload"] for r in rows},bundle,policy)
+                conn.execute("INSERT INTO gc_trust_verifier(submission_id,subject) VALUES (%s,%s) ON CONFLICT DO NOTHING",(key,subject))
+                return {"submission_id":str(key), **report}
         except psycopg.Error:
             raise StorageUnavailable("trust storage unavailable") from None
 

@@ -8,6 +8,7 @@ import json
 import os
 import re
 import stat
+from time import time
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -17,7 +18,7 @@ from .catalog import Slug
 from .manifest import Digest
 
 _TOKEN = re.compile(r"[A-Za-z0-9_-]{43,128}", re.ASCII)
-Scope = Literal["submission:read", "submission:stage", "quarantine:upload", "quarantine:review"]
+Scope = Literal["submission:read", "submission:stage", "quarantine:upload", "quarantine:review", "trust:verify", "assessment:record"]
 Subject = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,64}$")]
 MAX_CONFIG_BYTES = 65536
 
@@ -27,12 +28,17 @@ class Principal(BaseModel):
     subject: Subject
     token_sha256: Digest = Field(repr=False)
     products: Annotated[tuple[Slug, ...], Field(min_length=1, max_length=100)]
-    scopes: Annotated[tuple[Scope, ...], Field(min_length=1, max_length=4)]
+    scopes: Annotated[tuple[Scope, ...], Field(min_length=1, max_length=6)]
+
+    expires_at: Annotated[int, Field(ge=1,le=4102444800)] | None = None
 
     @model_validator(mode="after")
     def unique_values(self) -> Principal:
         if len(set(self.products)) != len(self.products) or len(set(self.scopes)) != len(self.scopes):
             raise ValueError("duplicate scope or product")
+        privileged={"trust:verify","assessment:record"}.intersection(self.scopes)
+        if privileged and (self.expires_at is None or len(privileged)!=1 or set(self.scopes)-privileged-{"submission:read"}):
+            raise ValueError("independent expiring verification principal required")
         return self
 
     def permits(self, product_id: str, scope: Scope) -> bool:
@@ -89,4 +95,6 @@ class PublisherAuth(BaseModel):
         for principal in self.principals:
             if hmac.compare_digest(digest, principal.token_sha256):
                 matched = principal
+        if matched is not None and matched.expires_at is not None and matched.expires_at <= int(time()):
+            return None
         return matched

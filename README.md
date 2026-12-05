@@ -4,7 +4,7 @@ Discover. Install. Stay connected.
 
 The official, first-party GoreeCloud software distribution platform. I will build a native, open-source, self-hostable catalog for GoreeCloud applications, services, utilities, extensions and assets, with verified installation, updates, publication and authorized service deployment.
 
-**Status:** 0.5.0-dev source-only catalog foundation. The new FastAPI read-only catalog and React/TypeScript web client expose four manually curated first-party source listings. All packages, downloads, installation, release publication, private user data and service deployments are disabled. Optional PostgreSQL persistence, scoped local-development publisher staging, bounded artifact quarantine and independent digest review are available when explicitly configured. Public distribution remains disabled. Earlier preview source and release records require reconciliation; no production or Stable qualification is claimed.
+**Status:** 0.6.0-dev source-only catalog foundation. The new FastAPI read-only catalog and React/TypeScript web client expose four manually curated first-party source listings. All packages, downloads, installation, release publication, private user data and service deployments are disabled. Optional PostgreSQL persistence, scoped local-development publisher staging, bounded artifact quarantine and independent digest review are available when explicitly configured. Public distribution remains disabled. Earlier preview source and release records require reconciliation; no production or Stable qualification is claimed.
 
 ## Local development
 Use Python 3.12 and Node.js 24. Install the exact recorded dependency versions in an isolated environment:
@@ -52,3 +52,5 @@ See [quarantine and independent review](docs/QUARANTINE-AND-REVIEW.md) for the o
 See [development trust verification](docs/TRUST-VERIFICATION.md) for the restricted offline TUF and signed builder evidence verifier and local Trust Center. No production signing, trust-root provisioning or release admission.
 
 0.5.0-dev adds persistent trusted metadata, per-product version high-water marks, explicit dual-threshold sequential root rotation, local revocations and a denial-only release policy. See [trust lifecycle and release policy](docs/TRUST-STATE-AND-RELEASE-POLICY.md). No production admission or full network TUF updater.
+
+0.6.0-dev adds expiring separated local trust-verifier and signed-assessment roles, independent verifier records and scoped signed development claims for CI, SBOM, malware, licensing and native signatures. See [independent assessments](docs/INDEPENDENT-ASSESSMENTS.md). No actual scanner/CI verification or production clearance.
