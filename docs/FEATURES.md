@@ -1,7 +1,7 @@
 # Features
 
 ## Current baseline
-The 0.2.0-dev catalog foundation implements a FastAPI public list and product detail API, health/readiness, strict bounded data validation, first-party source links, search, filters and pagination. The React/TypeScript client implements responsive catalog browsing, keyboard-operable details, light/dark theme, loading, empty, retry and invalid-response states. The four records are manually curated; platform labels indicate intended targets, not installation compatibility. All products explicitly report not-admitted distribution and disabled installation. No artifacts are admitted.
+The 0.3.0-dev catalog foundation implements a FastAPI public list and product detail API, health/readiness, strict bounded data validation, first-party source links, search, filters and pagination. The React/TypeScript client implements responsive catalog browsing, keyboard-operable details, light/dark theme, loading, empty, retry and invalid-response states. The four records are manually curated; platform labels indicate intended targets, not installation compatibility. All products explicitly report not-admitted distribution and disabled installation. No artifacts are admitted.
 
 Historical source-only catalog and native CI records do not establish current native implementation. Optional PostgreSQL catalog snapshot, explicit migration and create-only seed, versioned prerelease package manifest, and product-scoped local publisher metadata staging are implemented. All staged metadata is unverified and not admitted. Signed release metadata, TUF, PWA, production publisher authorization, native installation, GC UI/MIPS and production deployment remain unimplemented. See the catalog security boundary and qualification workflow.
 
@@ -12,3 +12,5 @@ Historical source-only catalog and native CI records do not establish current na
 - Deployment Studio with scoped host enrollment, validation, explicit authorization and service health.
 - Native Android and Linux, web/PWA first, additional platform-compliant clients; CLI/API/MCP.
 - Privacy-first account-optional public browsing; no ads, upsells, paywalls or hidden tracking.
+
+0.3.0-dev adds opt-in PostgreSQL bounded artifact/SBOM/provenance byte custody, manifest digest checks, independent immutable review records, persisted-byte rehash on inspection/review and a loopback-only read-only Publisher Studio preview. Digest matching is not signature or provenance trust; no download, promotion or installation.

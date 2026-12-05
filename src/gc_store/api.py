@@ -14,6 +14,8 @@ from .catalog import Catalog, Category, Platform, Maturity, License
 from .storage import PostgresStore, Store, StorageUnavailable
 from .publisher_auth import PublisherAuth
 from .publisher_api import publisher_router
+from .custody import QuarantineStore
+from .quarantine_api import quarantine_router
 
 CATALOG_PATH = Path(__file__).resolve().parents[2] / "catalog" / "products.json"
 
@@ -40,7 +42,10 @@ class Page(BaseModel):
 
 
 def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
-               publisher_auth: PublisherAuth | None = None) -> FastAPI:
+               publisher_auth: PublisherAuth | None = None,
+               quarantine_enabled: bool = False) -> FastAPI:
+    if quarantine_enabled and (publisher_auth is None or not isinstance(store, QuarantineStore)):
+        raise ValueError("quarantine requires explicit publisher and PostgreSQL configuration")
     if publisher_auth is not None and store is None:
         raise ValueError("publisher requires durable storage")
 
@@ -56,11 +61,13 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
     async def lifespan(app: FastAPI):
         # Invalid, unavailable or oversized catalog prevents readiness entirely.
         app.state.catalog = store.catalog() if store is not None else Catalog.from_path(catalog_path)
+        if quarantine_enabled:
+            store.verify_schema()
         yield
 
     app = FastAPI(
         title="GoreeCloud App Store — source catalog",
-        version="0.2.0-dev",
+        version="0.3.0-dev",
         lifespan=lifespan,
     )
 
@@ -80,6 +87,11 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
     def ready(request: Request) -> dict[str, str]:
         if not isinstance(current_catalog(request), Catalog):
             raise HTTPException(status_code=503, detail="catalog not ready")
+        if quarantine_enabled:
+            try:
+                store.verify_schema()
+            except StorageUnavailable:
+                raise HTTPException(503, "quarantine schema unavailable") from None
         return {"status": "ready", "distribution": "disabled"}
 
     @app.get("/api/v1/products", response_model=Page)
@@ -107,6 +119,8 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
 
     if publisher_auth is not None and store is not None:
         app.include_router(publisher_router(store, publisher_auth))
+        if quarantine_enabled:
+            app.include_router(quarantine_router(store, publisher_auth))
     return app
 
 
@@ -114,9 +128,13 @@ def configured_app() -> FastAPI:
     dsn = os.environ.get("GC_STORE_DATABASE_DSN")
     config = os.environ.get("GC_STORE_PUBLISHER_CONFIG")
     # JSON-only default; never silently fall back to it when database is configured.
-    store = PostgresStore(dsn) if dsn else None
+    flag = os.environ.get("GC_STORE_QUARANTINE", "0")
+    if flag not in ("0", "1"):
+        raise ValueError("invalid quarantine configuration")
+    quarantine_enabled = flag == "1"
+    store = (QuarantineStore(dsn) if quarantine_enabled else PostgresStore(dsn)) if dsn else None
     auth = PublisherAuth.from_file(Path(config)) if config else None
-    return create_app(store=store, publisher_auth=auth)
+    return create_app(store=store, publisher_auth=auth, quarantine_enabled=quarantine_enabled)
 
 
 app = configured_app()
