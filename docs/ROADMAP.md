@@ -22,3 +22,5 @@ Development increment 0.3.0-dev: local-only bounded quarantine, digest matching,
 Development increment 0.4.0-dev: pinned-root offline TUF metadata verification, scoped signed builder evidence and local Trust Center. Full updater, persistent rollback state, root rotation, production trust and release gates remain open.
 
 0.5.0-dev: persistent per-product signed metadata, rollback/equivocation checks, sequential root rotation, local revocations and denial-only release policy. Full network updater, secure clock/recovery and production trust/release gates remain open.
+
+0.6.0-dev: separate expiring verifier and assessment-recording scopes, independent signed development claim custody and Trust Center inspection; actual Identity, independent CI/native signatures/scanners/license review and production admission remain open.

@@ -21,7 +21,7 @@ from .manifest import PackageManifest
 ROLES = ("root", "timestamp", "snapshot", "targets")
 TRACKED = ROLES[1:]
 REASONS = ("security-hold", "key-compromise", "rights-unresolved")
-KINDS = ("manifest", "builder-key")
+KINDS = ("manifest", "builder-key", "assessment-key")
 
 
 def sha(data: bytes) -> str:
@@ -140,6 +140,7 @@ class TrustState:
                 conn.execute("SELECT product_id,role,version,digest,payload FROM gc_trust_watermark LIMIT 0")
                 conn.execute("SELECT kind,digest,reason FROM gc_trust_revocation LIMIT 0")
                 conn.execute("SELECT submission_id,manifest_digest,builder_fingerprint,policy_digest,root_version,metadata,expires,verified_at FROM gc_trust_receipt LIMIT 0")
+                conn.execute("SELECT submission_id,subject FROM gc_trust_verifier LIMIT 0")
         except (RepositoryError, SecurityError):
             raise TrustFailure("root history signature invalid") from None
         except psycopg.Error:
@@ -245,7 +246,8 @@ class TrustState:
         revoked=conn.execute("SELECT 1 FROM gc_trust_revocation WHERE kind='manifest' AND digest=%s",(manifest.digest(),)).fetchone() is not None
         if receipt:
             revoked=revoked or conn.execute("SELECT 1 FROM gc_trust_revocation WHERE kind='builder-key' AND digest=%s",(receipt["builder_fingerprint"],)).fetchone() is not None
-        current=bool(reviewed and receipt and not revoked and receipt["manifest_digest"]==manifest.digest()
+        independent=conn.execute("SELECT 1 FROM gc_trust_verifier WHERE submission_id=%s LIMIT 1",(submission_id,)).fetchone() is not None
+        current=bool(reviewed and receipt and independent and not revoked and receipt["manifest_digest"]==manifest.digest()
                      and receipt["policy_digest"]==policy_digest(policy) and receipt["root_version"]==head["root_version"]
                      and receipt["expires"]>now and receipt["verified_at"]<=now)
         if current:

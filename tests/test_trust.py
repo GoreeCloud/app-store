@@ -152,30 +152,54 @@ def test_real_custody_trust_endpoint(database):
     m,blobs,bundle,policy,now,keys,builder=fixture(return_keys=True)
     store=QuarantineStore(DSN)
     from gc_store.trust_state import TrustState, builder_fingerprint
+    from test_assessment import auth as evidence_auth, authority, signed, VERIFIER, ASSESSOR, EXPIRED, OTHER_VERIFIER
+    assessment_key, assessment_policy=authority()
     state=TrustState(store)
     assert state.bootstrap(policy,bundle.raw("root"))
     assert not state.bootstrap(policy,bundle.raw("root"))
-    with TestClient(create_app(store=store,publisher_auth=qa(),quarantine_enabled=True,trust_policy=policy)) as c:
+    with TestClient(create_app(store=store,publisher_auth=evidence_auth(),quarantine_enabled=True,trust_policy=policy,assessment_policy=assessment_policy)) as c:
         staged=c.post("/api/v1/publisher/submissions",json=m.model_dump(mode="json"),headers=header())
         assert staged.status_code==201,staged.text
         key=staged.json()["id"]
         path=f"/api/v1/publisher/submissions/{key}/trust/verify"
         assert c.post(path,json=bundle.model_dump()).status_code==401
-        assert c.post(path,json=bundle.model_dump(),headers=header()).status_code==409
+        assert c.post(path,json=bundle.model_dump(),headers=header()).status_code==403
+        assert c.post(path,json=bundle.model_dump(),headers=header(EXPIRED)).status_code==401
+        assert c.post(path,json=bundle.model_dump(),headers=header(OTHER_VERIFIER)).status_code==404
+        assert c.post(path,json=bundle.model_dump(),headers=header(VERIFIER)).status_code==409
         for kind,data in blobs.items():
             assert upload(c,key,kind,data).status_code==201
         assert review(c,key).status_code==201
-        result=c.post(path,json=bundle.model_dump(),headers=header())
+        result=c.post(path,json=bundle.model_dump(),headers=header(VERIFIER))
         assert result.status_code==200,result.text
         assert result.json()["submission_id"]==key
         assert result.json()["distribution"]=="not-admitted"
         assert c.get("/api/v1/products/launcher").json()["distribution"]=="not-admitted"
         assert c.get("/api/v1/downloads/launcher").status_code==404
-        assert c.post(path,json={**bundle.model_dump(),"root":"!!!"},headers=header()).status_code==422
+        assert c.post(path,json={**bundle.model_dump(),"root":"!!!"},headers=header(VERIFIER)).status_code==422
         status_path=f"/api/v1/publisher/submissions/{key}/trust/release-policy"
         report=c.get(status_path,headers=header()).json()
         assert report["evidence_state"]=="current" and report["status"]=="blocked"
         assert report["installation_enabled"] is False
+        ap=f"/api/v1/publisher/submissions/{key}/assessments"
+        a=signed(m,assessment_key)
+        assert c.get(ap,headers=header()).json()["assessments"][0]["state"]=="missing"
+        assert c.post(ap,json=a.model_dump(),headers=header()).status_code==403
+        assert c.post(ap,json=a.model_dump(),headers=header(VERIFIER)).status_code==403
+        assert c.post(ap,json=a.model_dump(),headers=header(ASSESSOR)).status_code==201
+        assert c.post(ap,json=a.model_dump(),headers=header(ASSESSOR)).status_code==200
+        assert c.get(ap,headers=header()).json()["assessments"][0]["state"]=="signed-development-pass"
+        assert c.get(status_path,headers=header()).json()["status"]=="blocked"
+        assert c.get(status_path,headers=header()).json()["blockers"]==report["blockers"]
+        failed=signed(m,assessment_key,issued_at=a.statement.issued_at+1,verdict="fail")
+        assert c.post(ap,json=failed.model_dump(),headers=header(ASSESSOR)).status_code==201
+        assert c.get(ap,headers=header()).json()["assessments"][0]["state"]=="signed-development-fail"
+        assert c.post(ap,json=signed(m,assessment_key,issued_at=a.statement.issued_at+2).model_dump(),headers=header(ASSESSOR)).status_code==422
+        from hashlib import sha256
+        fp=sha256(bytes.fromhex(assessment_policy.issuers[0].public_key)).hexdigest()
+        assert state.revoke(policy,"assessment-key",fp,"key-compromise")
+        assert c.get(ap,headers=header()).json()["assessments"][0]["state"]=="revoked"
+        assert c.post(ap,json=failed.model_dump(),headers=header(ASSESSOR)).status_code==422
         assert c.get(status_path).status_code==401
         from test_publisher import OTHER_TOKEN
         assert c.get(status_path,headers=header(OTHER_TOKEN)).status_code==404
@@ -192,20 +216,20 @@ def test_real_custody_trust_endpoint(database):
         m2,b2,bundle2,_,_=fixture(keys=keys,builder=builder,root_bytes=bundle.raw("root"))
         key2=stage(m2,b2)
         p2=f"/api/v1/publisher/submissions/{key2}/trust/verify"
-        assert c.post(p2,json=bundle2.model_dump(),headers=header()).status_code==422
+        assert c.post(p2,json=bundle2.model_dump(),headers=header(VERIFIER)).status_code==422
         # Higher versions supersede earlier receipts, across submissions and restarts.
         m3,b3,bundle3,_,_=fixture(keys=keys,builder=builder,root_bytes=bundle.raw("root"),versions=(6,5,4))
         key3=stage(m3,b3)
         p3=f"/api/v1/publisher/submissions/{key3}/trust/verify"
-        assert c.post(p3,json=bundle3.model_dump(),headers=header()).status_code==200
+        assert c.post(p3,json=bundle3.model_dump(),headers=header(VERIFIER)).status_code==200
         assert c.get(status_path,headers=header()).json()["evidence_state"]=="stale"
-        assert c.post(path,json=bundle.model_dump(),headers=header()).status_code==422
-        assert c.post(p3,json=bundle3.model_dump(),headers=header()).status_code==200
+        assert c.post(path,json=bundle.model_dump(),headers=header(VERIFIER)).status_code==422
+        assert c.post(p3,json=bundle3.model_dump(),headers=header(VERIFIER)).status_code==200
         assert c.get(p3.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="current"
         # Local operator revocation invalidates even still-valid signed evidence.
         assert state.revoke(policy,"manifest",m3.digest(),"security-hold")
         assert not state.revoke(policy,"manifest",m3.digest(),"security-hold")
-        assert c.post(p3,json=bundle3.model_dump(),headers=header()).status_code==422
+        assert c.post(p3,json=bundle3.model_dump(),headers=header(VERIFIER)).status_code==422
         assert c.get(p3.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="revoked"
 
         # Root rotation requires both old and new root signatures. It preserves high-water state.
@@ -220,14 +244,14 @@ def test_real_custody_trust_endpoint(database):
         rotated_bytes=rotated.to_bytes()
         assert state.rotate(policy,rotated_bytes)
         assert not state.rotate(policy,rotated_bytes)
-        assert c.post(path,json=bundle.model_dump(),headers=header()).status_code==422
+        assert c.post(path,json=bundle.model_dump(),headers=header(VERIFIER)).status_code==422
         m4,b4,bundle4,_,_=fixture(keys=new_keys,builder=builder,root_bytes=rotated_bytes,versions=(7,6,5))
         key4=stage(m4,b4)
         p4=f"/api/v1/publisher/submissions/{key4}/trust/verify"
-        assert c.post(p4,json=bundle4.model_dump(),headers=header()).status_code==200
+        assert c.post(p4,json=bundle4.model_dump(),headers=header(VERIFIER)).status_code==200
         assert state.revoke(policy,"builder-key",builder_fingerprint(policy,"builder-one"),"key-compromise")
-        assert c.post(p4,json=bundle4.model_dump(),headers=header()).status_code==422
+        assert c.post(p4,json=bundle4.model_dump(),headers=header(VERIFIER)).status_code==422
         assert c.get(p4.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="revoked"
-    with TestClient(create_app(store=QuarantineStore(DSN),publisher_auth=qa(),quarantine_enabled=True,trust_policy=policy)) as restarted:
+    with TestClient(create_app(store=QuarantineStore(DSN),publisher_auth=evidence_auth(),quarantine_enabled=True,trust_policy=policy,assessment_policy=assessment_policy)) as restarted:
         assert restarted.get(p4.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="revoked"
-        assert restarted.post(p4,json=bundle4.model_dump(),headers=header()).status_code==422
+        assert restarted.post(p4,json=bundle4.model_dump(),headers=header(VERIFIER)).status_code==422
