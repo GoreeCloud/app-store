@@ -13,8 +13,7 @@ from .trust import Bundle, Policy, TrustFailure, MAX_BUNDLE
 def trust_router(store, auth: PublisherAuth, policy: Policy):
     router=APIRouter(prefix="/api/v1/publisher/submissions",tags=["trust-preview"])
 
-    @router.post("/{key}/trust/verify")
-    async def verify(key: UUID, request: Request):
+    async def authorize(key: UUID, request: Request):
         actor=auth.authenticate(request.headers.getlist("authorization"))
         if actor is None:
             raise HTTPException(401,"authentication required",headers={"WWW-Authenticate":"Bearer"})
@@ -26,6 +25,21 @@ def trust_router(store, auth: PublisherAuth, policy: Policy):
             raise HTTPException(503,"storage unavailable") from None
         if record is None or not actor.permits(record.manifest.product_id,"submission:read"):
             raise HTTPException(404,"submission not found")
+    @router.get("/{key}/trust/release-policy")
+    async def policy_status(key: UUID, request: Request):
+        await authorize(key,request)
+        try:
+            return await run_in_threadpool(store.release_status,key,policy)
+        except (TrustFailure, IntegrityMismatch):
+            raise HTTPException(422,"trust state invalid") from None
+        except QuarantineNotFound:
+            raise HTTPException(404,"submission not found") from None
+        except StorageUnavailable:
+            raise HTTPException(503,"storage unavailable") from None
+
+    @router.post("/{key}/trust/verify")
+    async def verify(key: UUID, request: Request):
+        await authorize(key,request)
         if request.headers.get("content-type","").split(";")[0].strip().lower()!="application/json":
             raise HTTPException(415,"JSON bundle required")
         if request.headers.get("content-encoding","identity").lower()!="identity":

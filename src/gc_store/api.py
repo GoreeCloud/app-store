@@ -16,7 +16,8 @@ from .publisher_auth import PublisherAuth
 from .publisher_api import publisher_router
 from .custody import QuarantineStore
 from .quarantine_api import quarantine_router
-from .trust import Policy
+from .trust import Policy, TrustFailure
+from .trust_state import TrustState
 from .trust_api import trust_router
 
 CATALOG_PATH = Path(__file__).resolve().parents[2] / "catalog" / "products.json"
@@ -67,11 +68,13 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
         app.state.catalog = store.catalog() if store is not None else Catalog.from_path(catalog_path)
         if quarantine_enabled:
             store.verify_schema()
+        if trust_policy is not None:
+            TrustState(store).ready(trust_policy)
         yield
 
     app = FastAPI(
         title="GoreeCloud App Store — source catalog",
-        version="0.4.0-dev",
+        version="0.5.0-dev",
         lifespan=lifespan,
     )
 
@@ -94,7 +97,9 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
         if quarantine_enabled:
             try:
                 store.verify_schema()
-            except StorageUnavailable:
+                if trust_policy is not None:
+                    TrustState(store).ready(trust_policy)
+            except (StorageUnavailable, TrustFailure):
                 raise HTTPException(503, "quarantine schema unavailable") from None
         return {"status": "ready", "distribution": "disabled"}
 

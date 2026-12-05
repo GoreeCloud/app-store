@@ -20,3 +20,5 @@ Development increment 0.2.0-dev: optional durable PostgreSQL catalog, Alembic mi
 Development increment 0.3.0-dev: local-only bounded quarantine, digest matching, independent digest review and read-only Publisher Studio inspection. Production immutable object storage, real signatures/attestation trust, TUF, Identity, approval segregation and distribution gates remain open.
 
 Development increment 0.4.0-dev: pinned-root offline TUF metadata verification, scoped signed builder evidence and local Trust Center. Full updater, persistent rollback state, root rotation, production trust and release gates remain open.
+
+0.5.0-dev: persistent per-product signed metadata, rollback/equivocation checks, sequential root rotation, local revocations and denial-only release policy. Full network updater, secure clock/recovery and production trust/release gates remain open.

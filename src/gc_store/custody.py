@@ -119,7 +119,7 @@ class QuarantineStore(PostgresStore):
 
 
     def verify_trust(self, key, bundle, policy):
-        from .trust import verify_bundle
+        from .trust_state import TrustState
         try:
             with self._connect() as conn:
                 record, _ = self._locked_submission(conn, key)
@@ -127,6 +127,18 @@ class QuarantineStore(PostgresStore):
                 if snapshot["status"] != "digest-reviewed":
                     raise QuarantineConflict()
                 rows = conn.execute("SELECT kind,payload FROM gc_quarantine_blob WHERE submission_id=%s",(key,)).fetchall()
-                return {"submission_id":str(key), **verify_bundle(record.manifest,{r["kind"]:r["payload"] for r in rows},bundle,policy)}
+                return {"submission_id":str(key), **TrustState(self).verify(conn,key,record.manifest,{r["kind"]:r["payload"] for r in rows},bundle,policy)}
+        except psycopg.Error:
+            raise StorageUnavailable("trust storage unavailable") from None
+
+
+    def release_status(self, key, policy):
+        from .trust_state import TrustState
+        try:
+            with self._connect() as conn:
+                record, _ = self._locked_submission(conn, key)
+                snapshot = self._snapshot(conn, key, record)
+                rows = conn.execute("SELECT kind,payload FROM gc_quarantine_blob WHERE submission_id=%s",(key,)).fetchall()
+                return TrustState(self).status(conn,key,record.manifest,{r["kind"]:r["payload"] for r in rows},policy,reviewed=snapshot["status"]=="digest-reviewed")
         except psycopg.Error:
             raise StorageUnavailable("trust storage unavailable") from None

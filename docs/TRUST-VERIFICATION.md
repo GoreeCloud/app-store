@@ -16,3 +16,5 @@ POST /api/v1/publisher/submissions/{uuid}/trust/verify accepts the bounded JSON 
 
 ## Remaining gates
 Production trust roots and role provisioning, full TUF updater with persistent rollback state and root rotation, platform signatures, independently verified CI attestations, actual SBOM/license/security scanning, Identity lifecycle, aggregate limits, qualified object storage, release admission and physical/native acceptance are required before publication.
+
+**0.5.0-dev superseding checkpoint:** trust-enabled operation now requires explicit persistent bootstrap, stores trusted metadata/receipts, permits sequential dual-threshold root rotation and checks local revocations. See [trust lifecycle](TRUST-STATE-AND-RELEASE-POLICY.md); previous transient-only and rotation limitations describe 0.4.0-dev. Full TUF updater remains unimplemented.
