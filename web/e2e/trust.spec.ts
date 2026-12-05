@@ -32,3 +32,17 @@ test("trust preview refuses an unsafe admitted response",async({page})=>{
  await expect(page.getByRole("alert")).toBeVisible();
  await expect(page.getByRole("heading",{name:"Development evidence verified"})).toHaveCount(0);
 });
+
+test("release policy reports revoked evidence and never admits",async({page})=>{
+ await page.route("**/api/v1/publisher/submissions/*/trust/release-policy",async route=>{
+  expect(route.request().headers()["authorization"]).toBe("Bearer "+credential);
+  await route.fulfill({json:{submission_id:id,evidence_state:"revoked",status:"blocked",distribution:"not-admitted",installation_enabled:false,blockers:["revoked","current-development-evidence",...pending]}});
+ });
+ await page.goto("/trust.html");
+ await page.getByLabel("Submission UUID").fill(id);
+ await page.getByLabel("Local read credential").fill(credential);
+ await page.getByRole("button",{name:"Check release policy"}).click();
+ await expect(page.getByRole("heading",{name:"Release blocked"})).toBeVisible();
+ await expect(page.getByText("Revoked evidence",{exact:true})).toBeVisible();
+ await expect(page.getByLabel("Local read credential")).toHaveValue("");
+});

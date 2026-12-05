@@ -11,3 +11,5 @@ Source evidence: initial public baseline aae04fad5363ec161da2f3d50717617e6e76d89
 0.3.0-dev: optional local byte quarantine and independent digest review are separate from public catalog. See [custody boundary](QUARANTINE-AND-REVIEW.md). No signature trust or artifact admission.
 
 0.4.0-dev: opt-in [development trust verification](TRUST-VERIFICATION.md) is read-only and never admits packages. No automatic trust in uploaded metadata, production signing or full updater.
+
+0.5.0-dev: [persistent trust lifecycle](TRUST-STATE-AND-RELEASE-POLICY.md) adds explicit bootstrap, rotation, high-water checks and local revocation; policy always blocks distribution.

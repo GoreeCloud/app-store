@@ -32,12 +32,12 @@ def encoded(data):
 
 def fixture(*, expired=False, reused=False, extra_target=False, builder_product="launcher",
             wrong_statement=False, wrong_signature=False, old_timestamp=False,
-            bad_snapshot_hash=False, missing_target_hash=False, long_timestamp=False):
+            bad_snapshot_hash=False, missing_target_hash=False, long_timestamp=False, keys=None, builder=None, root_bytes=None, versions=(5,4,3), return_keys=False):
     now=datetime.now(timezone.utc).replace(microsecond=0)
-    keys={role:CryptoSigner.generate_ed25519() for role in ("root","timestamp","snapshot","targets")}
+    keys=keys or {role:CryptoSigner.generate_ed25519() for role in ("root","timestamp","snapshot","targets")}
     if reused:
         keys["targets"]=keys["timestamp"]
-    builder=Ed25519PrivateKey.generate()
+    builder=builder or Ed25519PrivateKey.generate()
     artifact=b"synthetic package bytes - not executable"
     sbom=b'{"fixture":"synthetic SBOM"}'
     data=manifest(version="0.4.0-dev."+uuid4().hex,artifact_size=len(artifact),
@@ -59,29 +59,29 @@ def fixture(*, expired=False, reused=False, extra_target=False, builder_product=
         keys={s.public_key.keyid:s.public_key for s in keys.values()},
         roles={name:Role([s.public_key.keyid],1) for name,s in keys.items()}))
     root.sign(keys["root"])
-    root_bytes=root.to_bytes()
+    root_bytes=root_bytes or root.to_bytes()
     targets_data={target_prefix(m)+"/manifest.json":m.canonical_bytes(),
                   **{target_prefix(m)+"/"+k:v for k,v in blobs.items()}}
     if extra_target:
         targets_data["unrelated"]=b"x"
-    targets=Metadata(Targets(version=3,expires=expiry,targets={
+    targets=Metadata(Targets(version=versions[2],expires=expiry,targets={
         name:TargetFile(len(value),{"sha256":digest(value)},name) for name,value in targets_data.items()}))
     if missing_target_hash:
         targets.signed.targets[target_prefix(m)+"/artifact"].hashes={"sha512":hashlib.sha512(artifact).hexdigest()}
     targets.sign(keys["targets"])
     target_bytes=targets.to_bytes()
-    snapshot=Metadata(Snapshot(version=4,expires=expiry,meta={"targets.json":MetaFile(3,len(target_bytes),{"sha256":digest(target_bytes)})}))
+    snapshot=Metadata(Snapshot(version=versions[1],expires=expiry,meta={"targets.json":MetaFile(versions[2],len(target_bytes),{"sha256":digest(target_bytes)})}))
     snapshot.sign(keys["snapshot"])
     snapshot_bytes=snapshot.to_bytes()
-    timestamp=Metadata(Timestamp(version=1 if old_timestamp else 5,
+    timestamp=Metadata(Timestamp(version=1 if old_timestamp else versions[0],
         expires=now-timedelta(seconds=1) if expired else now+timedelta(days=3) if long_timestamp else expiry,
-        snapshot_meta=MetaFile(4,len(snapshot_bytes),{"sha256":"0"*64 if bad_snapshot_hash else digest(snapshot_bytes)})))
+        snapshot_meta=MetaFile(versions[1],len(snapshot_bytes),{"sha256":"0"*64 if bad_snapshot_hash else digest(snapshot_bytes)})))
     timestamp.sign(keys["timestamp"])
     bundle=Bundle(root=encoded(root_bytes),timestamp=encoded(timestamp.to_bytes()),snapshot=encoded(snapshot_bytes),targets=encoded(target_bytes))
     policy=Policy.model_validate_json(json.dumps({
         "root_sha256":digest(root_bytes),"floors":{"root":1,"timestamp":2,"snapshot":4,"targets":3},
         "builders":[{"key_id":"builder-one","public_key":builder.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw).hex(),"products":[builder_product]}]}))
-    return m,blobs,bundle,policy,now
+    return (m,blobs,bundle,policy,now,keys,builder) if return_keys else (m,blobs,bundle,policy,now)
 
 
 def test_valid_signed_bundle():
@@ -149,8 +149,12 @@ def test_policy_file_and_disabled_mode(tmp_path):
 @pytest.mark.skipif(not DSN,reason="explicit disposable PostgreSQL service required")
 def test_real_custody_trust_endpoint(database):
     database.seed(Catalog.from_path(CATALOG_PATH))
-    m,blobs,bundle,policy,now=fixture()
+    m,blobs,bundle,policy,now,keys,builder=fixture(return_keys=True)
     store=QuarantineStore(DSN)
+    from gc_store.trust_state import TrustState, builder_fingerprint
+    state=TrustState(store)
+    assert state.bootstrap(policy,bundle.raw("root"))
+    assert not state.bootstrap(policy,bundle.raw("root"))
     with TestClient(create_app(store=store,publisher_auth=qa(),quarantine_enabled=True,trust_policy=policy)) as c:
         staged=c.post("/api/v1/publisher/submissions",json=m.model_dump(mode="json"),headers=header())
         assert staged.status_code==201,staged.text
@@ -168,3 +172,62 @@ def test_real_custody_trust_endpoint(database):
         assert c.get("/api/v1/products/launcher").json()["distribution"]=="not-admitted"
         assert c.get("/api/v1/downloads/launcher").status_code==404
         assert c.post(path,json={**bundle.model_dump(),"root":"!!!"},headers=header()).status_code==422
+        status_path=f"/api/v1/publisher/submissions/{key}/trust/release-policy"
+        report=c.get(status_path,headers=header()).json()
+        assert report["evidence_state"]=="current" and report["status"]=="blocked"
+        assert report["installation_enabled"] is False
+        assert c.get(status_path).status_code==401
+        from test_publisher import OTHER_TOKEN
+        assert c.get(status_path,headers=header(OTHER_TOKEN)).status_code==404
+
+        def stage(value, payloads):
+            response=c.post("/api/v1/publisher/submissions",json=value.model_dump(mode="json"),headers=header())
+            assert response.status_code==201,response.text
+            sid=response.json()["id"]
+            for kind,data in payloads.items():
+                assert upload(c,sid,kind,data).status_code==201
+            assert review(c,sid).status_code==201
+            return sid
+        # A second submission signed under the same product version is equivocation.
+        m2,b2,bundle2,_,_=fixture(keys=keys,builder=builder,root_bytes=bundle.raw("root"))
+        key2=stage(m2,b2)
+        p2=f"/api/v1/publisher/submissions/{key2}/trust/verify"
+        assert c.post(p2,json=bundle2.model_dump(),headers=header()).status_code==422
+        # Higher versions supersede earlier receipts, across submissions and restarts.
+        m3,b3,bundle3,_,_=fixture(keys=keys,builder=builder,root_bytes=bundle.raw("root"),versions=(6,5,4))
+        key3=stage(m3,b3)
+        p3=f"/api/v1/publisher/submissions/{key3}/trust/verify"
+        assert c.post(p3,json=bundle3.model_dump(),headers=header()).status_code==200
+        assert c.get(status_path,headers=header()).json()["evidence_state"]=="stale"
+        assert c.post(path,json=bundle.model_dump(),headers=header()).status_code==422
+        assert c.post(p3,json=bundle3.model_dump(),headers=header()).status_code==200
+        assert c.get(p3.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="current"
+        # Local operator revocation invalidates even still-valid signed evidence.
+        assert state.revoke(policy,"manifest",m3.digest(),"security-hold")
+        assert not state.revoke(policy,"manifest",m3.digest(),"security-hold")
+        assert c.post(p3,json=bundle3.model_dump(),headers=header()).status_code==422
+        assert c.get(p3.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="revoked"
+
+        # Root rotation requires both old and new root signatures. It preserves high-water state.
+        new_keys={role:CryptoSigner.generate_ed25519() for role in keys}
+        rotated=Metadata(Root(version=2,expires=now+timedelta(days=1),
+            keys={s.public_key.keyid:s.public_key for s in new_keys.values()},
+            roles={name:Role([s.public_key.keyid],1) for name,s in new_keys.items()}))
+        rotated.sign(new_keys["root"])
+        with pytest.raises(TrustFailure):
+            state.rotate(policy,rotated.to_bytes())
+        rotated.sign(keys["root"],append=True)
+        rotated_bytes=rotated.to_bytes()
+        assert state.rotate(policy,rotated_bytes)
+        assert not state.rotate(policy,rotated_bytes)
+        assert c.post(path,json=bundle.model_dump(),headers=header()).status_code==422
+        m4,b4,bundle4,_,_=fixture(keys=new_keys,builder=builder,root_bytes=rotated_bytes,versions=(7,6,5))
+        key4=stage(m4,b4)
+        p4=f"/api/v1/publisher/submissions/{key4}/trust/verify"
+        assert c.post(p4,json=bundle4.model_dump(),headers=header()).status_code==200
+        assert state.revoke(policy,"builder-key",builder_fingerprint(policy,"builder-one"),"key-compromise")
+        assert c.post(p4,json=bundle4.model_dump(),headers=header()).status_code==422
+        assert c.get(p4.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="revoked"
+    with TestClient(create_app(store=QuarantineStore(DSN),publisher_auth=qa(),quarantine_enabled=True,trust_policy=policy)) as restarted:
+        assert restarted.get(p4.replace("/verify","/release-policy"),headers=header()).json()["evidence_state"]=="revoked"
+        assert restarted.post(p4,json=bundle4.model_dump(),headers=header()).status_code==422
