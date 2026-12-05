@@ -1,6 +1,8 @@
 # Roadmap
 
-Status: Planned, 2026-12-05. No delivery deadlines assigned.
+Status: Development foundation candidate, 2026-12-05. No delivery deadlines assigned.
+
+Initial progress: original, read-only catalog schema/API and React web client with local contract and browser tests. Source lineage and rights, signed manifest architecture, durable storage, production routing and remaining acceptance gates stay open.
 
 1. Reconcile former source, licensing and release evidence; define signed catalog schema and threat model.
 2. Deliver self-hosted FastAPI/PostgreSQL service and React/TypeScript web/PWA.

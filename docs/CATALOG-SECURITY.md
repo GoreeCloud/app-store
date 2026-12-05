@@ -1,0 +1,9 @@
+# Catalog foundation and trust boundary
+
+Status: development candidate, not production distribution. The new source is original; it imports no former App Store code. Product metadata is manually curated from first-party public GitHub records and OpenCloud planning records. Platform labels indicate intended targets, not qualified compatibility. Source links are generated from constrained product IDs and the fixed GoreeCloud namespace; the catalog never imports remote lists or arbitrary source/download URLs. Product admission is a source-review step, not proof of a signed release. Current catalog has no artifact, install, publisher, private device, deployment, secret or user-data interface.
+
+Invalid schema, duplicate IDs/JSON keys, unexpected fields, unsupported status/platform, oversized data and unavailable files fail startup. Public list and detail are bounded and read-only. An explicit not-admitted distribution state is returned for every product. No release metadata, signing, TUF root or artifact custody is implemented.
+
+Future threat model: segregate catalog editors, CI submission, isolated artifact quarantine, platform signature and digest verification, TUF offline root and delegated roles, independent publisher approval, immutable artifact storage, private access enforcement and revocation. Validate freshness, signer identity, rollback/freeze resistance, provenance, licensing, native consent, compatibility and recovery before enabling any download/installation route. Do not repurpose source URL as a binary endpoint. Do not accept unknown data or arbitrary publisher namespaces.
+
+Source evidence: initial public baseline aae04fad5363ec161da2f3d50717617e6e76d893; authenticated 2026-12-05 metadata confirms public GoreeCloud app-store, launcher, boards and notebook repositories and licenses. Prior source-only preview remains unresolved; no prior code or data imported.

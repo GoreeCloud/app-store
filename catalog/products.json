@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "products": [
+    {
+      "id": "app-store",
+      "title": "App Store",
+      "summary": "Official first-party software discovery and distribution platform. Download and installation remain disabled.",
+      "category": "system",
+      "platforms": [
+        "web",
+        "android",
+        "linux"
+      ],
+      "maturity": "source-preview",
+      "license": "AGPL-3.0"
+    },
+    {
+      "id": "boards",
+      "title": "Boards",
+      "summary": "Planned visual discovery, creative collections and mood boards.",
+      "category": "productivity",
+      "platforms": [
+        "web",
+        "android",
+        "linux"
+      ],
+      "maturity": "planned",
+      "license": "AGPL-3.0"
+    },
+    {
+      "id": "launcher",
+      "title": "Launcher",
+      "summary": "Native privacy-first Android home screen launcher. Prior release records require separate admission.",
+      "category": "personalization",
+      "platforms": [
+        "android"
+      ],
+      "maturity": "historical-release-record",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "notebook",
+      "title": "Notebook",
+      "summary": "Planned local-first notebooks and connected knowledge.",
+      "category": "productivity",
+      "platforms": [
+        "web",
+        "android",
+        "linux"
+      ],
+      "maturity": "planned",
+      "license": "AGPL-3.0"
+    }
+  ]
+}
