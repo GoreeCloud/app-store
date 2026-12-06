@@ -11,6 +11,7 @@ from .quarantine import (
     QuarantineConflict, QuarantineNotFound,
 )
 from .storage import StorageUnavailable
+from .trust import TrustFailure
 
 
 def quarantine_router(store, auth: PublisherAuth):
@@ -39,6 +40,8 @@ def quarantine_router(store, auth: PublisherAuth):
             raise HTTPException(404, "submission not found") from None
         except QuarantineConflict:
             raise HTTPException(409, "quarantine state conflict") from None
+        except TrustFailure:
+            raise HTTPException(422,"unsupported or invalid inventory") from None
         except IntegrityMismatch:
             raise HTTPException(422, "byte integrity mismatch") from None
         except ReviewDenied:
@@ -48,6 +51,11 @@ def quarantine_router(store, auth: PublisherAuth):
     def inspect(request: Request, key: UUID):
         actor(request, key, "submission:read")
         return invoke(store.inspect, key)
+
+    @router.get("/{key}/inspection/sbom")
+    def sbom_inspection(request: Request,key: UUID):
+        actor(request,key,"submission:read")
+        return invoke(store.inspect_sbom,key)
 
     @router.put("/{key}/quarantine/{kind}", status_code=201)
     async def ingest(request: Request, response: Response, key: UUID, kind: BlobKind):

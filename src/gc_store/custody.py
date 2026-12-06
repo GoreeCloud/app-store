@@ -147,3 +147,18 @@ class QuarantineStore(PostgresStore):
                 return TrustState(self).status(conn,key,record.manifest,{r["kind"]:r["payload"] for r in rows},policy,reviewed=snapshot["status"]=="digest-reviewed")
         except psycopg.Error:
             raise StorageUnavailable("trust storage unavailable") from None
+
+    def inspect_sbom(self,key):
+        from .inspection import inspect_sbom
+        try:
+            with self._connect() as conn:
+                record,_=self._locked_submission(conn,key)
+                snapshot=self._snapshot(conn,key,record)
+                if snapshot["status"]!="digest-reviewed":
+                    raise QuarantineConflict()
+                row=conn.execute("SELECT payload FROM gc_quarantine_blob WHERE submission_id=%s AND kind='sbom'",(key,)).fetchone()
+                if row is None:
+                    raise QuarantineConflict()
+                return {"submission_id":str(key),**inspect_sbom(record.manifest,row["payload"])}
+        except psycopg.Error:
+            raise StorageUnavailable("inspection storage unavailable") from None
