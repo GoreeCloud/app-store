@@ -84,7 +84,7 @@ def create_app(catalog_path: Path = CATALOG_PATH, *, store: Store | None = None,
 
     app = FastAPI(
         title="GoreeCloud App Store — source catalog",
-        version="0.6.0-dev",
+        version="0.7.0-dev",
         lifespan=lifespan,
     )
 

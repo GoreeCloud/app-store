@@ -15,3 +15,5 @@ Source evidence: initial public baseline aae04fad5363ec161da2f3d50717617e6e76d89
 0.5.0-dev: [persistent trust lifecycle](TRUST-STATE-AND-RELEASE-POLICY.md) adds explicit bootstrap, rotation, high-water checks and local revocation; policy always blocks distribution.
 
 0.6.0-dev: [independent assessment authorities](INDEPENDENT-ASSESSMENTS.md) enforce separated scopes, product/kind binding, signature and expiry, revocation and append-only evidence revisions. Signed claims never satisfy production gates.
+
+0.7.0-dev: [local evidence inspection](LOCAL-EVIDENCE-INSPECTION.md) reads bounded actual SBOM bytes and verifies synthetic APK signatures offline with pinned tooling. No HTTP subprocess execution, OS sandbox, full schema/rights/scanner verification or release clearance.

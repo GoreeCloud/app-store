@@ -64,3 +64,19 @@ test("assessment lookup distinguishes signed claims from release clearance",asyn
  await expect(page.getByLabel("Local credential (read or verifier)")).toHaveValue("");
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test("inventory lookup renders bounded counts without release clearance",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route("**/api/v1/publisher/submissions/*/inspection/sbom",async route=>{
+  expect(route.request().headers()["authorization"]).toBe("Bearer "+credential);
+  await route.fulfill({json:{submission_id:id,profile:"cyclonedx-1.6-flat-inventory-v1",manifest_sha256:"a".repeat(64),sbom_sha256:"b".repeat(64),artifact_sha256:"c".repeat(64),component_count:2,dependency_edges:2,components_missing_purl:1,components_missing_license:1,distinct_license_declarations:1,state:"inventory-inspected",distribution:"not-admitted",installation_enabled:false,unverified:["inventory-completeness","license-rights","vulnerabilities","malware","release-admission"]}});
+ });
+ await page.goto("/trust.html");
+ await page.getByLabel("Submission UUID").fill(id);
+ await page.getByLabel("Local credential (read or verifier)").fill(credential);
+ await page.getByRole("button",{name:"Inspect SBOM inventory"}).click();
+ await expect(page.getByRole("heading",{name:"SBOM inventory inspected"})).toBeVisible();
+ await expect(page.getByText("Not admitted",{exact:true})).toBeVisible();
+ await expect(page.getByLabel("Local credential (read or verifier)")).toHaveValue("");
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
