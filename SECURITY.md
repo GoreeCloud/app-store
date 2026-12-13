@@ -1,7 +1,10 @@
 # Security
 
-Document revision: rev.1 | Edition: 0.1.0 | Last saved: 2026-12-13T17:37:42+00:00 | Status: Active development record | Location: SECURITY.md
+Document revision: rev.2 | Edition: 0.1.0 | Last saved: 2026-12-13T17:50:16+00:00 | Status: Active development record | Location: SECURITY.md
 
 Preview only. No live network API, installer, key generation service, publication, credentials or real package ingestion. Trust root must be independently provisioned; new updater per refresh with exclusive protected persistent cache. Untrusted repository URLs, trust roots and artifact paths must not reach this adapter. Target bytes verified before JSON parsing; strict schema and bounded inputs. No claim of full TUF trust lifecycle qualification.
 Threats: compromised publishers, malicious artifacts, replay, freeze, rollback, cache races, key theft, malicious metadata, cross-tenant leakage and unauthorized deployment. Require scoped Identity, independent signing, key rotation/revocation, secure storage, logs without secrets, native permission boundaries, SBOM and dependency scans.
 Recommendation: add explicit expiry/rollback tests and isolation boundary for trust state before HTTP API; gate all distribution and deployment until qualification.
+
+## Offline state and dependency remediation
+Owner-private state and explicit root digest enrollment; an existing or incomplete state cannot be overwritten. Nonblocking lock denies overlapping refresh; post-success missing top-level metadata is refused, as are symlinked media files, FIFOs and untrusted URL paths. Root rotation with old and new signatures accepted; rotation signed by new keys only refused. Old timestamp/version rollback and expired metadata refused. Failed inspection never emits catalog. Local process UID and private ancestor directory integrity are trusted; malicious cache changes by the same UID and crash-safe storage/restore are not qualified. The offline fetcher has no network implementation; future network adapter must be separately reviewed. Runtime audit initially found three urllib3 vulnerabilities; lock upgraded to 2.8.0 and repeat audit reported no known vulnerabilities. Full SBOM, native bundle advisory scans and release security gate still required.
