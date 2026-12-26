@@ -29,7 +29,11 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
     // A release candidate. The store can't be called Stable on it. See ../README.md.
-    implementation("dev.sigstore:sigstore-tuf:3.0.0-rc1")
+    implementation("dev.sigstore:sigstore-tuf:3.0.0-rc1") {
+        // Its web clients. The app brings its own source, so they would only add size and risk.
+        exclude(group = "dev.sigstore", module = "sigstore-http")
+        exclude(group = "com.google.http-client")
+    }
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
