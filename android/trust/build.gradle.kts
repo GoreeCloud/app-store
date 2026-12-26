@@ -7,7 +7,8 @@ android {
     namespace = "com.goreecloud.appstore.trust"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
-        minSdk = 26
+        // Android 12. sigstore-tuf needs BigInteger.intValueExact, and quiet updates need Android 12 too.
+        minSdk = 31
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {

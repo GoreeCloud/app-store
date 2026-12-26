@@ -30,6 +30,7 @@ The rules are those of [The Update Framework](https://theupdateframework.io). [s
 ## Limits
 
 - The library is a release candidate. The store can't be called Stable before its final version is used and tested.
+- Android 12 or later. On Android 8 the library stopped at once, because it uses a function that Android has only since version 12.
 - The app's private folder is trusted. Someone with full control of the phone can change it.
 - The phone's clock decides whether a catalog is out of date.
 - Nothing connects to a server yet, and no real catalog or signing key exists.
@@ -45,4 +46,4 @@ gradle :trust:testDebugUnitTest            # on this computer
 gradle :trust:connectedDebugAndroidTest    # on an emulator
 ```
 
-GitHub runs both on Android 8 (API 26) and Android 15 (API 35).
+GitHub runs both on Android 12 (API 31), the oldest supported version, and Android 15 (API 35).
