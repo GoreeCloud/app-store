@@ -23,6 +23,7 @@ The rules are those of [The Update Framework](https://theupdateframework.io). [s
 | Signatures are checked with Android's own cryptography, ECDSA P-256 only | The library uses Bouncy Castle under a name that Android already uses for a smaller one |
 | A damaged or missing record of the last catalog is a refusal | The library would start over, and an old catalog would be accepted again |
 | A limit on every file that is read, and plain file names only | The source may be hostile |
+| Google's core library desugaring | The library uses functions that came after Android 12. An app that uses this module must turn it on as well |
 | One check at a time | Two at once could mix their records |
 
 **Publishing a catalog:** use consistent snapshots and ECDSA P-256 keys. Ed25519 keys are refused.

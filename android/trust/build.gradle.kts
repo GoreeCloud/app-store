@@ -12,6 +12,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
+        // sigstore-tuf uses functions that Android 12 does not have. The app needs this too.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -29,6 +31,7 @@ android {
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // A release candidate. The store can't be called Stable on it. See ../README.md.
     implementation("dev.sigstore:sigstore-tuf:3.0.0-rc1") {
         // Its web clients. The app brings its own source, so they would only add size and risk.

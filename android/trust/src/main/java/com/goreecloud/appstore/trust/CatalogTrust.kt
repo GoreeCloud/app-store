@@ -105,6 +105,9 @@ class CatalogTrust(
             throw e
         } catch (e: Exception) {
             throw CatalogRefused(refusalFor(e), e)
+        } catch (e: LinkageError) {
+            // The library called something this Android version does not have. Refuse, never crash.
+            throw CatalogRefused(Refusal.UNREADABLE, e)
         }
     }
 
