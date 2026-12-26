@@ -3,7 +3,11 @@ package com.goreecloud.appstore.trust
 import dev.sigstore.common.json.JsonParseException
 import dev.sigstore.tuf.MetaStore
 import dev.sigstore.tuf.json.TufGsonSupplier.TUF_GSON
+import dev.sigstore.tuf.model.Root
 import dev.sigstore.tuf.model.SignedTufMeta
+import dev.sigstore.tuf.model.Snapshot
+import dev.sigstore.tuf.model.Targets
+import dev.sigstore.tuf.model.Timestamp
 import dev.sigstore.tuf.model.TufMeta
 import java.io.File
 import java.io.FileOutputStream
@@ -21,9 +25,12 @@ internal class AcceptedRecord(private val folder: File) : MetaStore {
 
     override fun getIdentifier() = "accepted record"
 
+    /** Reads the whole record before anything else, so damage is never mistaken for something else. */
     fun requireComplete() {
-        val kept = NEEDED.all { file(it).isFile }
-        if (complete.exists() && !kept) throw CatalogRefused(Refusal.DAMAGED_RECORD)
+        if (!complete.exists()) return
+        for ((role, type) in NEEDED) {
+            if (!readMeta(role, type).isPresent) throw CatalogRefused(Refusal.DAMAGED_RECORD)
+        }
     }
 
     fun markComplete() {
@@ -67,7 +74,12 @@ internal class AcceptedRecord(private val folder: File) : MetaStore {
     }
 
     private companion object {
-        val NEEDED = listOf("root", "timestamp", "snapshot", "targets")
+        val NEEDED: Map<String, Class<out SignedTufMeta<out TufMeta>>> = mapOf(
+            "root" to Root::class.java,
+            "timestamp" to Timestamp::class.java,
+            "snapshot" to Snapshot::class.java,
+            "targets" to Targets::class.java,
+        )
         const val MAX_RECORD = 5_000_000L
     }
 }

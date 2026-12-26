@@ -1,6 +1,6 @@
 # Changelog
 
-Document revision: rev.3 | Edition: 0.1.0 | Last saved: 2026-12-13T17:50:16+00:00 | Status: Active development record | Location: CHANGELOG.md
+Document revision: rev.4 | Edition: 0.1.0 | Last saved: 2026-12-26T18:45:00+00:00 | Status: Active development record | Location: CHANGELOG.md
 
 Unreleased development foundation, 2026-12-13: imported pinned TUF source and retained notices; original verified catalog reader; hash-locked Linux dependency set; eight first-party and five upstream tests passed. Sandbox first invocation failed because /bin/sh was absent; fixed by explicitly mapping /bin and invoking /usr/bin/sh, reran successfully. Upstream lock contained yanked securesystemslib 1.5.0; replaced with 1.5.1, verified tests. No release, deployment or production data.
 Recommendation: retain test evidence for subsequent changes; acceptance: source revision and exact checks linked to each release.
@@ -8,3 +8,5 @@ Recommendation: retain test evidence for subsequent changes; acceptance: source 
 CI remediation: hosted run 49141695892 failed without jobs or logs. actionlint found YAML mapping error at the unquoted colon in --only-binary=:all:. Changed the run step to a block scalar, checked with actionlint; hosted qualification remains required. No protection change.
 
 2026-12-13 trust lifecycle: owner-local Linux enrollment/inspect CLI, serialized TUF cache, bounded offline metadata reader; 24 first-party, 5 selected upstream fetch tests, 70 additional exact-upstream trust tests passed in network-isolated sandbox. Root rotation using both old/new keys accepted and unauthorized rotation rejected. pip-audit detected three urllib3 2.7.0 advisories (PYSEC-2026-4175/4176/4177); hash-locked 2.8.0 fixed them, all five locked packages re-audited with zero known vulnerabilities. F-Droid 2.4.6 signed tag verified against official published primary key in isolated keyring, staged privately for further license/dependency/execution qualification. No F-Droid code admitted; no real artifacts, key creation, public endpoint, service, UI or release.
+
+2026-12-26 Android, first part: `android/trust` accepts a catalog only when it is signed by the right keys, up to date, unchanged and not older than the last one. It uses sigstore-tuf 3.0.0-rc1, a release candidate, with Android's own signature check. The test catalogs are made by the imported python-tuf with new keys on every run. First hosted run: 14 of 15 tests passed. With a damaged snapshot record, an old catalog was refused as OLDER instead of DAMAGED_RECORD, because the record was read piece by piece. Fixed by reading the whole record first. No screens, network, real catalog, signing key or release.
