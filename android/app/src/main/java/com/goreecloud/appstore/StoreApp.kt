@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,8 +50,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goreecloud.ui.material3.GoreeCloudTheme
-import com.goreecloud.ui.material3.GoreeGlassDensity
-import com.goreecloud.ui.material3.GoreeGlassSurface
 import kotlinx.coroutines.launch
 
 internal enum class Place(val label: String, val glyph: Int) {
@@ -131,8 +130,9 @@ internal fun StoreApp(shelf: Shelf, android: Android, onAgain: () -> Unit, start
 
 /** The approved bar: three places of equal width, and how many updates are ready. */
 @Composable
-private fun StoreBar(place: Place, updates: Int, go: (Place) -> Unit) = GoreeGlassSurface(
-    Modifier.widthIn(max = 480.dp).fillMaxWidth(), RoundedCornerShape(34.dp), GoreeGlassDensity.Panel, shadowElevation = 10.dp,
+private fun StoreBar(place: Place, updates: Int, go: (Place) -> Unit) = Surface(
+    Modifier.widthIn(max = 480.dp).fillMaxWidth(), RoundedCornerShape(34.dp), GoreeCloudTheme.colors.lensSolid,
+    contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 10.dp,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.selectableGroup().padding(6.dp)) {
