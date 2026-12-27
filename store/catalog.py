@@ -71,6 +71,11 @@ def read_verified_catalog(updater: Updater, content: bytes) -> tuple[Application
     if target is None:
         raise ValueError("catalog not authorized by trusted metadata")
     target.verify_length_and_hashes(content)
+    return parse_catalog(content)
+
+
+def parse_catalog(content: bytes) -> tuple[Application, ...]:
+    """Reads a catalog whose signature and size were already checked. Anything unexpected is refused."""
     data = json.loads(content.decode("utf-8"), object_pairs_hook=_unique)
     if not isinstance(data, dict) or set(data) - {"featured"} != {"schema", "apps"} or type(data["schema"]) is not int or data["schema"] != 1:
         raise ValueError("unsupported catalog schema")

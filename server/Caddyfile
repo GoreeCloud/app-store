@@ -1,0 +1,64 @@
+# Serves the store's signed files, and nothing else. The public web server in front adds HTTPS.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		protocols h1
+		timeouts {
+			read_header 10s
+			idle 1m
+		}
+		max_header_size 16KB
+	}
+	log default {
+		level ERROR
+		format filter {
+			wrap json
+			fields {
+				# Never keep who asked, or for which app.
+				request delete
+			}
+		}
+	}
+}
+
+:8080 {
+	root * /site
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		Referrer-Policy no-referrer
+		Cross-Origin-Resource-Policy same-site
+	}
+
+	@other not method GET HEAD
+	respond @other 405
+
+	# A name with a hash in it can never mean another file.
+	@forever path_regexp ^/v1/[0-9a-f]{64}\.(apk|png|catalog\.json)$
+	handle @forever {
+		header Cache-Control "public, max-age=31536000, immutable"
+		@app path *.apk
+		header @app Content-Type application/vnd.android.package-archive
+		header @app Content-Disposition attachment
+		uri strip_prefix /v1
+		file_server
+	}
+
+	@list path_regexp ^/v1/([1-9][0-9]{0,8}\.(root|targets|snapshot)|timestamp)\.json$
+	handle @list {
+		header Cache-Control no-cache
+		uri strip_prefix /v1
+		file_server
+	}
+
+	handle {
+		respond 404
+	}
+
+	handle_errors {
+		respond "{err.status_code}" {err.status_code}
+	}
+}

@@ -1,6 +1,6 @@
 # Security
 
-Document revision: rev.3 | Edition: 0.1.0 | Last saved: 2026-12-27T04:45:00+00:00 | Status: Active development record | Location: SECURITY.md
+Document revision: rev.4 | Edition: 0.1.0 | Last saved: 2026-12-27T07:55:00+00:00 | Status: Active development record | Location: SECURITY.md
 
 Preview only. No live network API, installer, key generation service, publication, credentials or real package ingestion. Trust root must be independently provisioned; new updater per refresh with exclusive protected persistent cache. Untrusted repository URLs, trust roots and artifact paths must not reach this adapter. Target bytes verified before JSON parsing; strict schema and bounded inputs. No claim of full TUF trust lifecycle qualification.
 Threats: compromised publishers, malicious artifacts, replay, freeze, rollback, cache races, key theft, malicious metadata, cross-tenant leakage and unauthorized deployment. Require scoped Identity, independent signing, key rotation/revocation, secure storage, logs without secrets, native permission boundaries, SBOM and dependency scans.
@@ -15,3 +15,9 @@ Owner-private state and explicit root digest enrollment; an existing or incomple
 - **Another maker's app with the same name:** its signing certificate is compared with the one in the catalog. If they differ, the store says so and offers no update.
 - **What it doesn't show:** that an app is safe. A matching key shows who made it.
 - **Before a real catalog:** offline root keys, a written way to replace them, a public address over HTTPS, and a review of the download and install code.
+
+## Public address, December 27, 2026, prepared only
+- **Three keys in three places:** the main key offline, the app list key on the publisher's computer, and a freshness key on the server. The server's key can't add or change an app, and `freshen` refuses to name a list that a phone would refuse.
+- **Going back:** the tool never names an older list than the one before. Phones refuse it as well.
+- **What it can't stop:** someone who controls the server can stop the downloads, or keep phones on the current list until it runs out after 7 days.
+- **Private things in public files:** every app file is searched for private network addresses, folders of a computer, keys, access tokens and GoreeCloud's own servers. This finds known shapes, not every secret.
