@@ -148,7 +148,7 @@ internal fun Updates(shelf: Shelf, asks: Asks, list: LazyListState, padding: Pad
                     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         AllUpToDate()
                         Text("All up to date", Modifier.padding(top = 4.dp).semantics { heading() }, style = words(26.sp, 700, 1.2, -0.015))
-                        Text("Nothing in the store’s list is newer than what you have.", Modifier.padding(top = 8.dp), style = words(17.sp, line = 1.5), color = soft(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("Nothing newer is in the store’s list.", Modifier.padding(top = 8.dp), style = words(17.sp, line = 1.5), color = soft(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
             }

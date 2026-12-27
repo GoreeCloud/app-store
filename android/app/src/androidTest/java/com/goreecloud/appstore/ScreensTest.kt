@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -33,6 +36,7 @@ import com.goreecloud.appstore.trust.Refusal
 import java.io.File
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -94,6 +98,22 @@ class ScreensTest {
     @Test fun updates() = both("updates") { StoreApp(shelf(), android, {}, Place.Updates) }
     @Test fun nothingToUpdate() = both("up-to-date") { StoreApp(shelf(busy = false), android, {}, Place.Updates) }
     @Test fun refused() = both("refused") { StoreApp(Shelf.Closed(Refusal.NOT_SIGNED), android, {}) }
+
+    /** The tests once passed with black titles on a black page. Only the pictures showed it. */
+    @Test fun titlesCanBeReadInTheDark() {
+        var place by mutableStateOf(Place.Discover)
+        rule.setContent { StoreTheme(true) { key(place) { Box(Modifier.fillMaxSize().background(Color.Black)) { StoreApp(shelf(), android, {}, place) } } } }
+        for ((next, titles) in mapOf(
+            Place.Discover to listOf("Discover", "Ready for your phone"), Place.Library to listOf("Library"), Place.Updates to listOf("Updates", "Waiting on purpose", "Updated earlier"),
+        )) {
+            place = next
+            for (title in titles) {
+                val picture = rule.onNodeWithText(title).captureToImage().asAndroidBitmap()
+                val pixels = IntArray(picture.width * picture.height).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height) }
+                assertTrue("$title is too dark to read", pixels.count { Color(it).luminance() > 0.6f } > pixels.size / 50)
+            }
+        }
+    }
 
     @Test fun appPages() {
         val shelf = shelf()

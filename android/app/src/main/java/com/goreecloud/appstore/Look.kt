@@ -21,10 +21,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,8 +66,10 @@ internal fun StoreTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composa
                 tertiary = brand, onTertiary = onBrand, tertiaryContainer = soft, onTertiaryContainer = onSoft,
                 surfaceTint = brand,
             ),
-            content = content,
-        )
+        ) {
+            // Words that name no color of their own would be black, also in the dark.
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, content = content)
+        }
     }
 }
 
@@ -105,17 +109,17 @@ internal fun Pill(
         label, onClick, modifier, says, style, height, side,
         fill = when (weight) { Weight.Main -> colors.primary; Weight.Soft -> colors.primaryContainer; else -> Color.Transparent },
         ink = when (weight) { Weight.Main -> colors.onPrimary; Weight.Soft -> colors.onPrimaryContainer; else -> colors.primary },
-        edge = if (weight == Weight.Outline) colors.primary else null,
+        edge = if (weight == Weight.Outline) colors.primary else null, narrowest = if (weight == Weight.Bare) 48.dp else 76.dp,
     )
 }
 
 @Composable
 internal fun PillSurface(
     label: String, onClick: () -> Unit, modifier: Modifier, says: String, style: TextStyle, height: Dp, side: Dp,
-    fill: Color, ink: Color, edge: Color? = null,
+    fill: Color, ink: Color, edge: Color? = null, narrowest: Dp = 76.dp,
 ) = Surface(
     onClick = onClick,
-    modifier = modifier.sizeIn(minWidth = 76.dp, minHeight = height).semantics { role = Role.Button; if (says != label) contentDescription = says },
+    modifier = modifier.sizeIn(minWidth = narrowest, minHeight = height).semantics { role = Role.Button; if (says != label) contentDescription = says },
     shape = RoundedCornerShape(50), color = fill, contentColor = ink, border = edge?.let { BorderStroke(1.5.dp, it) },
 ) {
     Box(Modifier.padding(PaddingValues(horizontal = side, vertical = 8.dp)), contentAlignment = Alignment.Center) {

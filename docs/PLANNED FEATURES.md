@@ -1,0 +1,17 @@
+# Planned features
+
+Document revision: rev.1 | Edition: 0.1.0 | Last saved: 2026-12-27T04:45:00+00:00 | Status: Active development record | Location: docs/PLANNED FEATURES.md
+
+Nothing here works yet. The order is the order of work.
+
+| Next | Feature | Done when |
+| --- | --- | --- |
+| 1 | Installing and updating through Android | A test app installs and updates with its data kept, and an app with the wrong key or changed bytes is refused |
+| 2 | A real catalog at a public address, signed with keys kept offline | The app refuses anything not signed by them, and works without a VPN |
+| 3 | Quiet updates after three days, on Wi-Fi only if chosen | Android updates an app that the store installed, without asking |
+| 4 | The installing animation, tips and widgets | They match the approved drawings |
+| 5 | Settings, profile, support, reports, About and what's new | Drawings are approved first, then built |
+| 6 | The app list of my other devices, through Open Sync | It works only after I turn it on |
+| 7 | Linux app in Qt Quick, then Windows | Android is in daily use |
+
+Later: rolling back a bad version, sharing an app with a nearby phone, F-Droid and Flatpak sources, a web page for browsing, tools for publishing.
