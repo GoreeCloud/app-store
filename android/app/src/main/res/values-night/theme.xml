@@ -1,0 +1,8 @@
+<resources>
+    <color name="canvas">#121212</color>
+    <style name="Theme.Store" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:windowSplashScreenBackground">@color/start</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/store_launcher_foreground</item>
+    </style>
+</resources>

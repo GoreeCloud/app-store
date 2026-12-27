@@ -1,0 +1,417 @@
+{
+  "schema": 1,
+  "apps": [
+    {
+      "id": "com.goreecloud.ai.preview.connected",
+      "name": "AI",
+      "platform": "android",
+      "details": {
+        "summary": "Your intelligence. Your data. Your control.",
+        "version": "0.1.26-dev-connected-candidate",
+        "code": 27,
+        "size": 15107206,
+        "sha256": "b6901b0833644c3b4f84c0f144f07e7b7b17d6ee006c73ef6a643a2893aa1051",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/ai",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.FOREGROUND_SERVICE",
+          "android.permission.POST_NOTIFICATIONS",
+          "android.permission.RECEIVE_BOOT_COMPLETED",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.RECORD_AUDIO"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.androidaccess",
+      "name": "Android Access",
+      "platform": "android",
+      "details": {
+        "summary": "Your access. Your control.",
+        "version": "0.1.0-alpha.29",
+        "code": 29,
+        "size": 13282339,
+        "sha256": "da55b3494f418df124cfe9fc43cb017cc2a4c408609a972bb2bb8937ba76446f",
+        "signer": "ca8e9dac833882bec41d98ad248dc7f7081aba505e74f865783ca2e1a2fedfeb",
+        "test_key": false,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/android-access",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.POST_NOTIFICATIONS"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.apkinstaller",
+      "name": "APK Installer",
+      "platform": "android",
+      "details": {
+        "summary": "Inspect first. Install on your terms.",
+        "version": "0.3.0-dev",
+        "code": 8,
+        "size": 1611374,
+        "sha256": "3f49497dad6a7b72de3f505fa522ace7e1ce7835627996b48d914e7f2333708f",
+        "signer": "6402c6d742628f7681ff5654611eaa6eefc1621254689b8e26794c2a3ae3272f",
+        "test_key": false,
+        "license": "MIT",
+        "source": "https://github.com/GoreeCloud/apk-installer",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.REQUEST_INSTALL_PACKAGES"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.browser.preview",
+      "name": "Browser",
+      "platform": "android",
+      "details": {
+        "summary": "Browse anywhere, lose nothing.",
+        "version": "0.1.0-dev.1",
+        "code": 2,
+        "size": 204112980,
+        "sha256": "fad49914c9ce21413a72f3b3c43dd9a4ce9b195127d1c3612f26a5a72eba84ee",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "GPL-3.0",
+        "source": "https://github.com/GoreeCloud/browser",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.ACCESS_COARSE_LOCATION",
+          "android.permission.ACCESS_FINE_LOCATION",
+          "android.permission.CAMERA",
+          "android.permission.RECORD_AUDIO",
+          "android.permission.MODIFY_AUDIO_SETTINGS",
+          "android.permission.WAKE_LOCK"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.contacts.dav",
+      "name": "Contacts",
+      "platform": "android",
+      "details": {
+        "summary": "Your address book, on your server",
+        "version": "0.1.27",
+        "code": 27,
+        "size": 9894797,
+        "sha256": "78cc8fee5d6ba4febb5a3afe9bcf46e4b048edb2064b98db1c1fdfa26a38fcf7",
+        "signer": "eff69f6998cba5865d08637f558eef9cd6a782de2ec46402a2691c77b5ca4fcd",
+        "test_key": false,
+        "license": "MIT",
+        "source": "https://github.com/GoreeCloud/contacts",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.dialer",
+      "name": "Dialer",
+      "platform": "android",
+      "details": {
+        "summary": "A private phone app",
+        "version": "0.4.0-dev",
+        "code": 20,
+        "size": 9933324,
+        "sha256": "4072a01c0824052ed38c3d514b70240683bd3ff4ce2147450350cc0a846780a2",
+        "signer": "dd36777ea535e30b58f55188631feb46fd785378a5a85d1170a2ccdfd96e6929",
+        "test_key": false,
+        "license": "MIT",
+        "source": "https://github.com/GoreeCloud/dialer",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.CALL_PHONE",
+          "android.permission.READ_PHONE_STATE",
+          "android.permission.READ_PHONE_NUMBERS",
+          "android.permission.READ_CONTACTS",
+          "android.permission.READ_CALL_LOG",
+          "android.permission.POST_NOTIFICATIONS",
+          "android.permission.USE_FULL_SCREEN_INTENT"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.drive",
+      "name": "Drive",
+      "platform": "android",
+      "details": {
+        "summary": "Your files, on your server",
+        "version": "0.4.1-dev",
+        "code": 6,
+        "size": 10271295,
+        "sha256": "3921778ebabc92a72e95b1adaddc7a7be1ddc04ff144e561634ea20a261ad5b0",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/drive",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.gallery",
+      "name": "Gallery",
+      "platform": "android",
+      "details": {
+        "summary": "Every photo. Only on your phone.",
+        "version": "0.3.0-dev",
+        "code": 4,
+        "size": 4241638,
+        "sha256": "cd6c74e360690c196e53ff7537002103ff9291a8ca4279284e2e51c482905712",
+        "signer": "bada8ebcc9600bc38209cf4be3589a0b9c5c2e37521a5d03b8212d38ad3fe7b9",
+        "test_key": false,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/gallery",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.READ_EXTERNAL_STORAGE",
+          "android.permission.READ_MEDIA_IMAGES",
+          "android.permission.READ_MEDIA_VIDEO",
+          "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.githubaccess",
+      "name": "GitHub Access",
+      "platform": "android",
+      "details": {
+        "summary": "See what needs you on GitHub",
+        "version": "0.3.2-dev",
+        "code": 18,
+        "size": 13387323,
+        "sha256": "968e9607ea3ec813244ac0ab1e380128301e623b13284d3b7e8622b3f2135c16",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "AGPL-3.0",
+        "source": "https://github.com/GoreeCloud/github-access",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.identity",
+      "name": "Identity",
+      "platform": "android",
+      "details": {
+        "summary": "Sign in once, on your own server",
+        "version": "0.2.0-dev",
+        "code": 2,
+        "size": 9535419,
+        "sha256": "32c3e720a3af2eb00ff93dfe48de68cada6c8d2f87af45763e2eaf40ff4cbd14",
+        "signer": "3ec9d77a05b19aa30c5853b643f6fb04cecd14ccdcf175ed76615d46387b4a04",
+        "test_key": false,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/identity",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.RECEIVE_BOOT_COMPLETED",
+          "android.permission.POST_NOTIFICATIONS",
+          "android.permission.USE_BIOMETRIC"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.keyboard",
+      "name": "Keyboard",
+      "platform": "android",
+      "details": {
+        "summary": "A keyboard with no internet access",
+        "version": "0.1.1-dev",
+        "code": 2,
+        "size": 26930818,
+        "sha256": "115c9d8800d33b70d7b7353773e7189029733d3205761f5d77c1be82c8f1bb08",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "MIT",
+        "source": "https://github.com/GoreeCloud/keyboard",
+        "listed": "2026-12-26",
+        "permissions": []
+      }
+    },
+    {
+      "id": "com.goreecloud.launcher",
+      "name": "Launcher",
+      "platform": "android",
+      "details": {
+        "summary": "A home screen that respects you",
+        "version": "0.20.32",
+        "code": 79,
+        "size": 13092007,
+        "sha256": "d1c82e5d420162f01976ce768c29408f9a19dbf17191f9fa50807ecb24bfe5c1",
+        "signer": "6225eece30a4da94e03c43889c81b1074ea34c24089893a3f8171daa1bfd4cfb",
+        "test_key": false,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/launcher",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.READ_CALENDAR",
+          "android.permission.INTERNET",
+          "android.permission.READ_CONTACTS",
+          "android.permission.ACCESS_COARSE_LOCATION"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.litebrowser.preview",
+      "name": "Lite Browser",
+      "platform": "android",
+      "details": {
+        "summary": "Every site, its own app.",
+        "version": "0.1.0-dev.9",
+        "code": 9,
+        "size": 3229649,
+        "sha256": "7a29ff470e2b7279df84459df55d67d23d1f5124314acac85e9e17db19187d96",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "GPL-3.0",
+        "source": "https://github.com/GoreeCloud/lite-browser",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.CAMERA",
+          "android.permission.RECORD_AUDIO",
+          "android.permission.MODIFY_AUDIO_SETTINGS",
+          "android.permission.ACCESS_COARSE_LOCATION",
+          "android.permission.ACCESS_FINE_LOCATION"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.memos",
+      "name": "Memos",
+      "platform": "android",
+      "details": {
+        "summary": "Capture everything. Remember effortlessly.",
+        "version": "0.1.0-dev",
+        "code": 1,
+        "size": 9786278,
+        "sha256": "e909850306bd321da212e85ec5ee66bfeb44d758b3b75df1b118480df12ec468",
+        "signer": "8928cd1c1f5cb97aa91dd5668d3b60910323508da01834a7cbfade3970da6a7b",
+        "test_key": false,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/memos",
+        "listed": "2026-12-26",
+        "permissions": []
+      }
+    },
+    {
+      "id": "com.goreecloud.mobilecommander",
+      "name": "Mobile Commander",
+      "platform": "android",
+      "details": {
+        "summary": "Let an AI help on your phone, with your yes",
+        "version": "0.1.0-dev.11",
+        "code": 11,
+        "size": 33904661,
+        "sha256": "19af18d0bf62b622c8e44c873936df2f2554d637b6ad297b2c523018261c5f75",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/mobile-commander",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.FOREGROUND_SERVICE",
+          "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+          "android.permission.POST_NOTIFICATIONS",
+          "android.permission.USE_BIOMETRIC",
+          "android.permission.HIDE_OVERLAY_WINDOWS"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.notify",
+      "name": "Notify",
+      "platform": "android",
+      "details": {
+        "summary": "Every important event. One trusted place.",
+        "version": "0.1.0-dev",
+        "code": 9,
+        "size": 10468720,
+        "sha256": "250d526696ad29dc456f1c98622639ca6fcfac8a48531f9c9a6b4da5a17206ea",
+        "signer": "fc4df4dabb62f5a19f5671e7fead7ef47facb9b22d7505b19700f4168e57b92d",
+        "test_key": false,
+        "license": "MIT",
+        "source": "https://github.com/GoreeCloud/notify",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.POST_NOTIFICATIONS",
+          "android.permission.FOREGROUND_SERVICE",
+          "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+          "android.permission.RECEIVE_BOOT_COMPLETED",
+          "android.permission.WAKE_LOCK",
+          "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.spaces",
+      "name": "Spaces",
+      "platform": "android",
+      "details": {
+        "summary": "One device. Many spaces.",
+        "version": "0.1.0-dev.14",
+        "code": 14,
+        "size": 13844979,
+        "sha256": "8b7d706218d0c6afe77c4f2343590b8a9f185e6ad20fa5a22eaa9467fa6461fc",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "Apache-2.0",
+        "source": "https://github.com/GoreeCloud/spaces",
+        "listed": "2026-12-26",
+        "permissions": [
+          "android.permission.REQUEST_INSTALL_PACKAGES",
+          "android.permission.HIDE_OVERLAY_WINDOWS",
+          "android.permission.RECEIVE_BOOT_COMPLETED",
+          "android.permission.REQUEST_DELETE_PACKAGES",
+          "android.permission.PACKAGE_USAGE_STATS",
+          "android.permission.NFC"
+        ]
+      }
+    },
+    {
+      "id": "com.goreecloud.viewer",
+      "name": "Viewer",
+      "platform": "android",
+      "details": {
+        "summary": "Open anything. Read beautifully.",
+        "version": "0.1.0-alpha.18",
+        "code": 18,
+        "size": 21979653,
+        "sha256": "aa21cebd35583205972335f339c8cf6b8340c5a2697b971d6742533d4152627f",
+        "signer": "1182a19bd68de4fc95cd513a509391026c8e64173f00a38028190fae2f3b68d9",
+        "test_key": true,
+        "license": "GPL-3.0",
+        "source": "https://github.com/GoreeCloud/viewer",
+        "listed": "2026-12-26",
+        "permissions": []
+      }
+    }
+  ],
+  "featured": {
+    "id": "com.goreecloud.gallery",
+    "title": "Photos that stay on your phone",
+    "text": "Gallery has no internet access at all."
+  }
+}

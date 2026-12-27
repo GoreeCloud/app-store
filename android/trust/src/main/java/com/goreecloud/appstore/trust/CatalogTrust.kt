@@ -74,9 +74,9 @@ class CatalogTrust(
     private val source: CatalogSource,
     private val clock: Clock = Clock.systemUTC(),
 ) {
-    /** Checks everything again and returns the apps. Nothing from a refused catalog is returned. */
+    /** Checks everything again and returns what it says. Nothing from a refused catalog is returned. */
     @Throws(CatalogRefused::class)
-    fun refresh(): List<CatalogApp> = locked {
+    fun refresh(): Catalog = locked {
         val record = AcceptedRecord(folder)
         val trusted = TrustedMetaStore.newTrustedMetaStore(record)
         val target = OneTarget()

@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp" android:height="206dp" android:viewportWidth="390" android:viewportHeight="206">
+    <path android:pathData="M62 104H262" android:fillColor="#FF000000" android:strokeColor="#FF8DB9FF" android:strokeWidth="5" android:strokeLineCap="round"/>
+    <path android:pathData="M49 70H75A21 21 0 0 1 96 91V117A21 21 0 0 1 75 138H49A21 21 0 0 1 28 117V91A21 21 0 0 1 49 70Z" android:fillColor="#FF22BD75"/>
+    <path android:pathData="M46 92Q46 85 53 85H71Q78 85 78 92V104Q78 111 71 111H62L53 119V111Q46 111 46 104Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M113 104A19 19 0 1 1 151 104A19 19 0 1 1 113 104Z" android:fillColor="#FFFFFFFF"/>
+    <group android:translateX="132" android:translateY="104">
+        <path android:pathData="M-3.5 -3.5L1 -7V7" android:strokeColor="#FF07307F" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    <path android:pathData="M161 104A19 19 0 1 1 199 104A19 19 0 1 1 161 104Z" android:fillColor="#FFFFFFFF"/>
+    <group android:translateX="180" android:translateY="104">
+        <path android:pathData="M-4.3 -3.6Q-3.8 -7 0 -7Q4.3 -7 4.3 -3.4Q4.3 -1.2 2 1L-4.4 7H4.8" android:strokeColor="#FF07307F" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    <path android:pathData="M209 104A19 19 0 1 1 247 104A19 19 0 1 1 209 104Z" android:fillColor="#FFFFC857"/>
+    <group android:translateX="228" android:translateY="104">
+        <path android:pathData="M-4 -5Q-2.8 -7 0 -7Q4 -7 4 -3.7Q4 -.7 .2 -.5H-1H.2Q4.6 -.3 4.6 3.1Q4.6 7 0 7Q-3.4 7 -4.6 4.4" android:strokeColor="#FF07307F" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    <path android:pathData="M274 76H356Q364 76 363.500 84L360 134Q359 150 344 150H286Q271 150 270 134L266.500 84Q266 76 274 76Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M295 92V95A20 20 0 0 0 335 95V92" android:strokeColor="#FF0A3FC4" android:strokeWidth="9" android:strokeLineCap="round"/>
+</vector>

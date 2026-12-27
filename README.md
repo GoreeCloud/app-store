@@ -1,13 +1,17 @@
 # GoreeCloud App Store
 
-Document revision: rev.2 | Edition: 0.1.0 | Last saved: 2026-12-13T17:50:16+00:00 | Status: Active development record | Location: README.md
+Document revision: rev.3 | Edition: 0.1.0 | Last saved: 2026-12-27T04:45:00+00:00 | Status: Active development record | Location: README.md
 
 Your apps. Your devices. Your control.
 
-Independent multi-engine Rebranded Import for private, self-hosted, local-first application distribution. Intended for personal and family use; no advertising, subscriptions or paywalls. Development-only source; no installable product, endpoint, release or deployment exists.
+The App Store shows what a GoreeCloud app is, who signed it and what it can do, before you install it. It is for personal and family use. There are no ads, accounts, subscriptions or paywalls.
 
-## Verified initial scope
-An immutable Python TUF engine import and an original internal signed-catalog reader. 24 first-party and five selected upstream target-fetch tests passed in isolated Python 3.12; 70 additional upstream trust and update tests passed against the exact upstream checkout. The owner-local Linux CLI establishes trust state explicitly. Do not use the preview to distribute real software. No installer, publisher, network service or graphical UI exists.
+> **In development.** The [Android preview](android/README.md) shows a signed test catalog and the apps on the phone. It can't download, install or update anything yet. There is no release, server or public catalog.
+
+[What works](docs/IMPLEMENTED%20FEATURES.md) · [What's planned](docs/PLANNED%20FEATURES.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](docs/CHANGELOGS.md) · [Integrations](docs/INTEGRATIONS.md) · [Security](SECURITY.md)
+
+## The first part, from December 13, 2026
+An immutable Python TUF engine import and an original internal signed-catalog reader. 24 first-party and five selected upstream target-fetch tests passed in isolated Python 3.12; 70 additional upstream trust and update tests passed against the exact upstream checkout. The owner-local Linux CLI establishes trust state explicitly. Do not use the preview to distribute real software. No installer, publisher or network service exists.
 
 ## Reproduce
 On isolated Linux x86-64 CPython 3.12, obtain the hash-locked wheels from PyPI, install into a disposable environment with pip --require-hashes, then run:

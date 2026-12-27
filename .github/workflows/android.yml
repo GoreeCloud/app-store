@@ -28,6 +28,7 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r requirements-linux-x86_64-py312.lock
           PYTHONPATH=engines/python-tuf python android/tools/make_test_catalogs.py android/trust/build/test-catalogs/catalogs
+          PYTHONPATH=engines/python-tuf:. python android/tools/make_preview_catalog.py android/app/build/preview-catalog
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
         with:
           distribution: temurin
@@ -41,28 +42,29 @@ jobs:
       - run: sdkmanager --install "platforms;android-37.1" "build-tools;36.0.0"
       - name: Unit tests, lint and build
         working-directory: android
-        run: gradle --no-daemon :trust:testDebugUnitTest :trust:lintDebug :trust:assembleDebugAndroidTest
+        run: gradle --no-daemon :trust:testDebugUnitTest :app:testDebugUnitTest :trust:lintDebug :app:lintDebug :app:assembleDebug :trust:assembleDebugAndroidTest :app:assembleDebugAndroidTest
       - name: Enable KVM on the disposable runner
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: The same tests on Android
+      - name: The catalog check and the app on Android
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           working-directory: android
-          script: gradle --no-daemon :trust:connectedDebugAndroidTest
+          script: gradle --no-daemon --continue :trust:connectedDebugAndroidTest :app:connectedDebugAndroidTest
       - name: Count what ran
         if: always()
         run: |
           python3 - <<'E'
           import glob, xml.etree.ElementTree as X
-          for where in ("test-results", "outputs/androidTest-results"):
+          for where in ("trust/build/test-results", "app/build/test-results", "trust/build/outputs/androidTest-results", "app/build/outputs/androidTest-results"):
               total = [0, 0, 0]
-              for path in glob.glob(f"android/trust/build/{where}/**/TEST-*.xml", recursive=True):
+              for path in glob.glob(f"android/{where}/**/TEST-*.xml", recursive=True):
                   root = X.parse(path).getroot()
                   for suite in [root] if root.tag == "testsuite" else root.iter("testsuite"):
                       total = [a + int(suite.get(k) or 0) for a, k in zip(total, ("tests", "failures", "errors"))]
@@ -71,3 +73,13 @@ jobs:
                           print(case.get("name"), (bad.text or "")[:1500])
               print(where, "tests %d, failures %d, errors %d" % tuple(total))
           E
+      - name: Keep the preview app and pictures of its screens
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: app-android-${{ matrix.api-level }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/connected_android_test_additional_output/**/*.png
+          if-no-files-found: ignore
+          retention-days: 14
