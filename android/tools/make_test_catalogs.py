@@ -24,11 +24,46 @@ def app(name="Example", id="example.app", platform="android", **more):
     return {"id": id, "name": name, "platform": platform, **more}
 
 
+HASH = "0123456789abcdef" * 4
+GONE_FIELD = object()
+
+
+def details(**change):
+    """What a catalog says about an Android app. A change to GONE_FIELD leaves the field out."""
+    every = {
+        "summary": "Does one thing", "version": "1.2.0", "code": 7, "size": 1_500_000, "sha256": HASH, "signer": HASH,
+        "test_key": True, "license": "MIT", "source": "https://github.com/GoreeCloud/example", "listed": "2026-12-26",
+        "permissions": ["android.permission.INTERNET"], "icon": HASH, "notes": "Fewer steps.", **change,
+    }
+    return {key: value for key, value in every.items() if value is not GONE_FIELD}
+
+
+# Each one breaks a single rule.
+BAD_DETAILS = {
+    "missing": details(icon=GONE_FIELD),
+    "extra": details(command="never run"),
+    "summary": details(summary="x" * 121),
+    "code": details(code=0),
+    "code-text": details(code="7"),
+    "size": details(size=2 ** 31 + 1),
+    "hash": details(sha256=HASH.upper()),
+    "signer": details(signer=HASH[1:]),
+    "test-key": details(test_key=1),
+    "source": details(source="https://github.com/Somebody/example"),
+    "day": details(listed="2026-02-30"),
+    "day-form": details(listed="20261226"),
+    "permission": details(permissions=["two words"]),
+    "permission-twice": details(permissions=["a", "a"]),
+    "notes": details(notes="line\nline"),
+}
+
+
 class Repository:
-    def __init__(self, make_key=CryptoSigner.generate_ecdsa):
+    def __init__(self, make_key=CryptoSigner.generate_ecdsa, until=SOON):
         self.make_key = make_key
+        self.until = until
         self.keys = {role: make_key() for role in ROLES}
-        self.root = Root(expires=SOON, consistent_snapshot=True)
+        self.root = Root(expires=until, consistent_snapshot=True)
         for role, key in self.keys.items():
             self.root.add_key(key.public_key, role)
         self.version = 0
@@ -49,20 +84,20 @@ class Repository:
         keys = [old] if signed_by_old else []
         self.root_file = self.sign_root(keys + ([self.keys["root"]] if self.keys["root"] is not old or not keys else []))
 
-    def publish(self, folder, content, expires=SOON, list_catalog=True):
+    def publish(self, folder, content, expires=None, list_catalog=True):
         """Writes one complete, correctly signed catalog."""
         if not isinstance(content, bytes):
             content = json.dumps(content).encode()
         self.version += 1
         folder.mkdir(parents=True, exist_ok=True)
-        targets = Targets(self.version, expires=SOON)
+        targets = Targets(self.version, expires=self.until)
         if list_catalog:
             targets.targets["catalog.json"] = TargetFile.from_data("catalog.json", content, ["sha256"])
         targets_file = self.signed(targets, "targets")
-        snapshot = Snapshot(self.version, expires=SOON)
+        snapshot = Snapshot(self.version, expires=self.until)
         snapshot.meta["targets.json"] = MetaFile.from_data(self.version, targets_file, ["sha256"])
         snapshot_file = self.signed(snapshot, "snapshot")
-        timestamp = Timestamp(self.version, expires=expires)
+        timestamp = Timestamp(self.version, expires=expires or self.until)
         timestamp.snapshot_meta = MetaFile.from_data(self.version, snapshot_file, ["sha256"])
         (folder / f"{self.root.version}.root.json").write_bytes(self.root_file)
         (folder / f"{self.version}.targets.json").write_bytes(targets_file)
@@ -79,6 +114,9 @@ class Repository:
 
 def catalog(*apps):
     return {"schema": 1, "apps": list(apps) or [app()]}
+
+
+FEATURED = {"id": "example.app", "title": "A title", "text": "And a line"}
 
 
 def swap(folder, pattern, old, new):
@@ -130,9 +168,14 @@ def main(out):
         "bad-trailing": b'{"schema": 1, "apps": []} {}',
         "bad-bytes": b'{"schema": 1, "apps": [{"id": "a", "name": "\xff", "platform": "android"}]}',
         "bad-too-many": catalog(*(app(id=f"a{n}") for n in range(1001))),
+        "bad-featured-unknown": {**catalog(), "featured": FEATURED},
+        "bad-details-platform": catalog(app(platform="linux", details=details())),
+        **{f"bad-details-{name}": catalog(app(details=broken)) for name, broken in BAD_DETAILS.items()},
     }
     for name, content in bad.items():
         repo.publish(out / name, content)
+
+    repo.publish(out / "details", {**catalog(app(details=details())), "featured": FEATURED})
 
     # Later versions, and new keys that the old ones vouch for
     repo.publish(out / "newer", catalog(app("Newer"), app("Newer", platform="linux")))

@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="390dp" android:height="400dp" android:viewportWidth="390" android:viewportHeight="400">
+    <path android:pathData="M83 384A112 9 0 1 1 307 384A112 9 0 1 1 83 384Z" android:fillColor="#FF08319B"/>
+    <path android:pathData="M139 40H251A38 38 0 0 1 289 78V338A38 38 0 0 1 251 376H139A38 38 0 0 1 101 338V78A38 38 0 0 1 139 40Z" android:fillColor="#FF07307F"/>
+    <path android:pathData="M140 50H250A29 29 0 0 1 279 79V337A29 29 0 0 1 250 366H140A29 29 0 0 1 111 337V79A29 29 0 0 1 140 50Z" android:fillColor="#FFEAF1FF"/>
+    <path android:pathData="M190 66A5 5 0 1 1 200 66A5 5 0 1 1 190 66Z" android:fillColor="#FF07307F"/>
+    <path android:pathData="M135 92H209A6 6 0 0 1 215 98V98A6 6 0 0 1 209 104H135A6 6 0 0 1 129 98V98A6 6 0 0 1 135 92Z" android:fillColor="#FFA9C8FF"/>
+    <path android:pathData="M133.5 112H182.5A4.5 4.5 0 0 1 187 116.5V116.5A4.5 4.5 0 0 1 182.5 121H133.5A4.5 4.5 0 0 1 129 116.5V116.5A4.5 4.5 0 0 1 133.5 112Z" android:fillColor="#FFCFE0FF"/>
+    <path android:pathData="M134 282H244A5 5 0 0 1 249 287V287A5 5 0 0 1 244 292H134A5 5 0 0 1 129 287V287A5 5 0 0 1 134 282Z" android:fillColor="#FFCFE0FF"/>
+    <path android:pathData="M134 302H220A5 5 0 0 1 225 307V307A5 5 0 0 1 220 312H134A5 5 0 0 1 129 307V307A5 5 0 0 1 134 302Z" android:fillColor="#FFCFE0FF"/>
+    <path android:pathData="M134 322H232A5 5 0 0 1 237 327V327A5 5 0 0 1 232 332H134A5 5 0 0 1 129 327V327A5 5 0 0 1 134 322Z" android:fillColor="#FFCFE0FF"/>
+    <path android:pathData="M88 150H302A30 30 0 0 1 332 180V220A30 30 0 0 1 302 250H88A30 30 0 0 1 58 220V180A30 30 0 0 1 88 150Z" android:fillColor="#FFFFFFFF"/>
+    <group android:translateX="78" android:translateY="168" android:scaleX="0.5" android:scaleY="0.5">
+        <path android:pathData="M30 0H98A30 30 0 0 1 128 30V98A30 30 0 0 1 98 128H30A30 30 0 0 1 0 98V30A30 30 0 0 1 30 0Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:endX="0" android:startY="0" android:endY="128" android:startColor="#FF2F8BFF" android:endColor="#FF0A3FC4"/>
+            </aapt:attr>
+        </path>
+        <group android:translateX="36" android:translateY="46" android:rotation="-14">
+            <path android:pathData="M-7.5 -20H7.5A12.5 12.5 0 0 1 20 -7.5V7.5A12.5 12.5 0 0 1 7.5 20H-7.5A12.5 12.5 0 0 1 -20 7.5V-7.5A12.5 12.5 0 0 1 -7.5 -20Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:type="linear" android:startX="0" android:endX="0" android:startY="-20" android:endY="20" android:startColor="#FF9A82FF" android:endColor="#FF5B3DE6"/>
+                </aapt:attr>
+            </path>
+            <group android:translateX="-9" android:translateY="-6" android:scaleX="0.78" android:scaleY="0.78">
+                <path android:pathData="M-4 6V-8L8 -10V4" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.5" android:strokeLineJoin="round"/>
+                <path android:pathData="M-11.3 6A4.3 4.3 0 1 1 -2.7 6A4.3 4.3 0 1 1 -11.3 6Z" android:fillColor="#FFFFFFFF"/>
+                <path android:pathData="M0.7 4A4.3 4.3 0 1 1 9.3 4A4.3 4.3 0 1 1 0.7 4Z" android:fillColor="#FFFFFFFF"/>
+            </group>
+        </group>
+        <group android:translateX="92" android:translateY="46" android:rotation="14">
+            <path android:pathData="M-7.5 -20H7.5A12.5 12.5 0 0 1 20 -7.5V7.5A12.5 12.5 0 0 1 7.5 20H-7.5A12.5 12.5 0 0 1 -20 7.5V-7.5A12.5 12.5 0 0 1 -7.5 -20Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:type="linear" android:startX="0" android:endX="0" android:startY="-20" android:endY="20" android:startColor="#FFFFB53D" android:endColor="#FFF9761A"/>
+                </aapt:attr>
+            </path>
+            <group android:translateX="9" android:translateY="-6" android:scaleX="0.8" android:scaleY="0.8">
+                <path android:pathData="M0 -10L2.9 -3.8L9.5 -3L4.6 1.6L5.9 8.3L0 5L-5.9 8.3L-4.6 1.6L-9.5 -3L-2.9 -3.8Z" android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineJoin="round"/>
+            </group>
+        </group>
+        <path android:pathData="M56 12H72A14 14 0 0 1 86 26V52A14 14 0 0 1 72 66H56A14 14 0 0 1 42 52V26A14 14 0 0 1 56 12Z" android:strokeColor="#FF1D6CEB" android:strokeWidth="3">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:endX="0" android:startY="12" android:endY="66" android:startColor="#FF45D88B" android:endColor="#FF0FA062"/>
+            </aapt:attr>
+        </path>
+        <group android:translateX="64" android:translateY="34" android:scaleX="1.2" android:scaleY="1.2">
+            <path android:pathData="M-10 -5Q-10 -9 -6 -9H6Q10 -9 10 -5V2Q10 6 6 6H-1L-6 10V6Q-10 6 -10 2Z" android:fillColor="#FFFFFFFF"/>
+        </group>
+        <path android:pathData="M22 59H106Q111.5 59 111 65L108.5 99Q107.5 113 95 113H33Q20.5 113 19.5 99L17 65Q16.5 59 22 59Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:endX="0" android:startY="59" android:endY="113" android:startColor="#FFFFFFFF" android:endColor="#FFDCE6FA"/>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M46 72V74A18 18 0 0 0 82 74V72" android:strokeColor="#FF0A3FC4" android:strokeWidth="8" android:strokeLineCap="round"/>
+    </group>
+    <path android:pathData="M164.5 183H223.5A6.5 6.5 0 0 1 230 189.5V189.5A6.5 6.5 0 0 1 223.5 196H164.5A6.5 6.5 0 0 1 158 189.5V189.5A6.5 6.5 0 0 1 164.5 183Z" android:fillColor="#FF07307F"/>
+    <path android:pathData="M163 206H205A5 5 0 0 1 210 211V211A5 5 0 0 1 205 216H163A5 5 0 0 1 158 211V211A5 5 0 0 1 163 206Z" android:fillColor="#FFA9C8FF"/>
+    <path android:pathData="M266 180H294A20 20 0 0 1 314 200V200A20 20 0 0 1 294 220H266A20 20 0 0 1 246 200V200A20 20 0 0 1 266 180Z" android:fillColor="#FF0FA062"/>
+    <path android:pathData="M279 200A15 15 0 1 1 309 200A15 15 0 1 1 279 200Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M287.500 200.500L292 205L300.500 196" android:strokeColor="#FF0FA062" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

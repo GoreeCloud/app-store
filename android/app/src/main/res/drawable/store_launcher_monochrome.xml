@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.5625" android:scaleY="0.5625">
+        <group>
+            <clip-path android:pathData="M0 0H38V54H0Z"/>
+            <group android:translateX="36" android:translateY="46" android:rotation="-14">
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM-17.814 -1.32A3.354 3.354 0 1 0 -11.106 -1.32A3.354 3.354 0 1 0 -17.814 -1.32Z"/>
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM-8.454 -2.88A3.354 3.354 0 1 0 -1.746 -2.88A3.354 3.354 0 1 0 -8.454 -2.88Z"/>
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM-10.755 -1.32L-10.755 -12.24L-13.485 -12.24L-13.485 -1.32Z"/>
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM-11.895 -10.894L-2.535 -12.454L-2.985 -15.146L-12.345 -13.586Z"/>
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM-4.125 -13.8L-4.125 -2.88L-1.395 -2.88L-1.395 -13.8Z"/>
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM-13.485 -12.24A1.365 1.365 0 1 0 -10.755 -12.24A1.365 1.365 0 1 0 -13.485 -12.24Z"/>
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM-4.125 -13.8A1.365 1.365 0 1 0 -1.395 -13.8A1.365 1.365 0 1 0 -4.125 -13.8Z"/>
+                <path android:fillColor="#FF000000" android:pathData="M-7.5 -20H7.5A12.5 12.5 0 0 1 20 -7.5V7.5A12.5 12.5 0 0 1 7.5 20H-7.5A12.5 12.5 0 0 1 -20 7.5V-7.5A12.5 12.5 0 0 1 -7.5 -20Z"/>
+            </group>
+        </group>
+        <group>
+            <clip-path android:pathData="M90 0H128V54H90Z"/>
+            <group android:translateX="92" android:translateY="46" android:rotation="14">
+                <clip-path android:pathData="M-200 -200H200V200H-200ZM6.378 -9.435L0.412 -8.712L4.842 -4.554L3.666 1.503L9 -1.48L14.334 1.503L13.158 -4.554L17.588 -8.712L11.622 -9.435L9 -15.04Z"/>
+                <path android:fillColor="#FF000000" android:pathData="M-7.5 -20H7.5A12.5 12.5 0 0 1 20 -7.5V7.5A12.5 12.5 0 0 1 7.5 20H-7.5A12.5 12.5 0 0 1 -20 7.5V-7.5A12.5 12.5 0 0 1 -7.5 -20Z"/>
+            </group>
+        </group>
+        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M42 54V26A14 14 0 0 1 56 12H72A14 14 0 0 1 86 26V54ZM52 28V36.4Q52 41.2 56.8 41.2V46L62.8 41.2H71.2Q76 41.2 76 36.4V28Q76 23.2 71.2 23.2H56.8Q52 23.2 52 28Z"/>
+        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M22 59H106Q111.5 59 111 65L108.5 99Q107.5 113 95 113H33Q20.5 113 19.5 99L17 65Q16.5 59 22 59ZM42 72V74A22 22 0 0 0 86 74V72A4 4 0 0 0 78 72V74A14 14 0 0 1 50 74V72A4 4 0 0 0 42 72Z"/>
+    </group>
+</vector>

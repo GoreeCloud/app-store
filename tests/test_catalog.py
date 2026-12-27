@@ -6,6 +6,7 @@ from tuf.ngclient import Updater
 from tuf.api.exceptions import RepositoryError
 from tests.repository_simulator import RepositorySimulator
 from store.catalog import read_verified_catalog
+from android.tools.make_test_catalogs import BAD_DETAILS, FEATURED, details
 
 class CatalogTests(unittest.TestCase):
     def setUp(self):
@@ -49,3 +50,20 @@ class CatalogTests(unittest.TestCase):
         self.data["apps"][0]["platform"]="unknown"
         with self.assertRaises(ValueError):
             read_verified_catalog(self.updater(),self.signed(json.dumps(self.data).encode()))
+    def read(self, **top):
+        return read_verified_catalog(self.updater(), self.signed(json.dumps({**self.data, **top}).encode()))
+    def test_details(self):
+        self.data["apps"][0]["details"] = details()
+        self.assertEqual(self.read(featured=FEATURED)[0].details["version"], "1.2.0")
+    def test_details_that_break_one_rule(self):
+        for name, broken in BAD_DETAILS.items():
+            with self.subTest(name), self.assertRaises(ValueError):
+                self.data["apps"][0]["details"] = broken
+                self.read()
+    def test_details_are_for_android(self):
+        self.data["apps"][0].update(platform="linux", details=details())
+        with self.assertRaises(ValueError):
+            self.read()
+    def test_featured_app_must_be_listed_with_details(self):
+        with self.assertRaises(ValueError):
+            self.read(featured=FEATURED)

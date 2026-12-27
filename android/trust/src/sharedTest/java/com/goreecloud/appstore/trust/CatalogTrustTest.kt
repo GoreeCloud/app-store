@@ -7,6 +7,7 @@ import java.io.RandomAccessFile
 import java.security.Security
 import java.time.Clock
 import java.time.Duration
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -31,7 +32,7 @@ class CatalogTrustTest {
     private fun trust(catalog: String, clock: Clock = Clock.systemUTC(), root: String = this.root) =
         CatalogTrust(folder, root, { name, _ -> resource("$catalog/$name") }, clock)
 
-    private fun names(catalog: String) = trust(catalog).refresh().map { it.name }
+    private fun names(catalog: String) = trust(catalog).refresh().apps.map { it.name }
 
     private fun refusal(catalog: String, clock: Clock = Clock.systemUTC(), root: String = this.root) =
         refusal { trust(catalog, clock, root).refresh() }
@@ -40,7 +41,7 @@ class CatalogTrustTest {
         assertThrows(CatalogRefused::class.java) { work() }.refusal
 
     @Test fun acceptsASignedCatalog() {
-        assertEquals(listOf(CatalogApp("example.app", "Example", "android")), trust("first").refresh())
+        assertEquals(Catalog(listOf(CatalogApp("example.app", "Example", "android"))), trust("first").refresh())
         assertEquals("a second check gives the same answer", listOf("Example"), names("first"))
     }
 
@@ -86,12 +87,38 @@ class CatalogTrustTest {
     @Test fun refusesASignedCatalogThatBreaksTheRules() {
         val bad = listOf(
             "two-alike", "extra-field", "platform", "id", "hidden-name", "schema", "schema-true",
-            "repeated-key", "loose-json", "trailing", "bytes", "too-many",
-        )
+            "repeated-key", "loose-json", "trailing", "bytes", "too-many", "featured-unknown",
+        ) + listOf(
+            "missing", "extra", "platform", "summary", "code", "code-text", "size", "hash", "signer", "test-key",
+            "source", "day", "day-form", "permission", "permission-twice", "notes",
+        ).map { "details-$it" }
         for (name in bad) {
             folder.deleteRecursively()
             assertEquals(name, Refusal.UNREADABLE, refusal("bad-$name"))
         }
+    }
+
+    @Test fun readsWhatASignedCatalogSaysAboutAnApp() {
+        val catalog = trust("details").refresh()
+        assertEquals(Featured("example.app", "A title", "And a line"), catalog.featured)
+        val hash = "0123456789abcdef".repeat(4)
+        assertEquals(
+            AppDetails(
+                "Does one thing", "1.2.0", 7, 1_500_000, hash, hash, true, "MIT", "https://github.com/GoreeCloud/example",
+                LocalDate.of(2026, 12, 26), listOf("android.permission.INTERNET"), hash, "Fewer steps.",
+            ),
+            catalog.apps.single().details,
+        )
+    }
+
+    @Test fun returnsASignedFileOnlyWhenItIsExactlyThatOne() {
+        val hash = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        fun read(answer: ByteArray?, limit: Int = 10) =
+            CatalogSource { name, _ -> answer.also { assertEquals("$hash.png", name) } }.signedFile(hash, "png", limit)
+        assertEquals("hello", String(read("hello".toByteArray())))
+        for (bad in listOf("Hello".toByteArray(), ByteArray(0), null)) assertThrows(FileRefused::class.java) { read(bad) }
+        assertThrows("too long", FileRefused::class.java) { read("hello".toByteArray(), 4) }
+        assertThrows(IllegalArgumentException::class.java) { CatalogSource { _, _ -> null }.signedFile("../$hash", "png", 9) }
     }
 
     @Test fun followsNewKeysThatTheOldOnesVouchFor() {
