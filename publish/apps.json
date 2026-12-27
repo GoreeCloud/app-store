@@ -1,0 +1,85 @@
+{
+  "apps": [
+    {
+      "id": "com.goreecloud.androidaccess",
+      "name": "Android Access",
+      "signer": "ca8e9dac833882bec41d98ad248dc7f7081aba505e74f865783ca2e1a2fedfeb",
+      "summary": "Your access. Your control.",
+      "license": "Apache-2.0",
+      "source": "https://github.com/GoreeCloud/android-access",
+      "hold": "its newest file is a test build, and needs a finished one"
+    },
+    {
+      "id": "com.goreecloud.apkinstaller",
+      "name": "APK Installer",
+      "signer": "6402c6d742628f7681ff5654611eaa6eefc1621254689b8e26794c2a3ae3272f",
+      "summary": "Inspect first. Install on your terms.",
+      "license": "MIT",
+      "source": "https://github.com/GoreeCloud/apk-installer"
+    },
+    {
+      "id": "com.goreecloud.contacts.dav",
+      "name": "Contacts",
+      "signer": "eff69f6998cba5865d08637f558eef9cd6a782de2ec46402a2691c77b5ca4fcd",
+      "summary": "Your address book, on your server",
+      "license": "MIT",
+      "source": "https://github.com/GoreeCloud/contacts"
+    },
+    {
+      "id": "com.goreecloud.dialer",
+      "name": "Dialer",
+      "signer": "dd36777ea535e30b58f55188631feb46fd785378a5a85d1170a2ccdfd96e6929",
+      "summary": "A private phone app",
+      "license": "MIT",
+      "source": "https://github.com/GoreeCloud/dialer"
+    },
+    {
+      "id": "com.goreecloud.gallery",
+      "name": "Gallery",
+      "signer": "bada8ebcc9600bc38209cf4be3589a0b9c5c2e37521a5d03b8212d38ad3fe7b9",
+      "summary": "Every photo. Only on your phone.",
+      "license": "Apache-2.0",
+      "source": "https://github.com/GoreeCloud/gallery",
+      "hold": "the file in Artifacts is a test build with the shared test key. The one with its own key is only on the founder's phone"
+    },
+    {
+      "id": "com.goreecloud.identity",
+      "name": "Identity",
+      "signer": "3ec9d77a05b19aa30c5853b643f6fb04cecd14ccdcf175ed76615d46387b4a04",
+      "summary": "Sign in once, on your own server",
+      "license": "Apache-2.0",
+      "source": "https://github.com/GoreeCloud/identity",
+      "hold": "it starts with the founder's own sign-in server. It must ask for the person's server first"
+    },
+    {
+      "id": "com.goreecloud.launcher",
+      "name": "Launcher",
+      "signer": "6225eece30a4da94e03c43889c81b1074ea34c24089893a3f8171daa1bfd4cfb",
+      "summary": "A home screen that respects you",
+      "license": "Apache-2.0",
+      "source": "https://github.com/GoreeCloud/launcher",
+      "hold": "its name under the icon still contains GoreeCloud"
+    },
+    {
+      "id": "com.goreecloud.memos",
+      "name": "Memos",
+      "signer": "8928cd1c1f5cb97aa91dd5668d3b60910323508da01834a7cbfade3970da6a7b",
+      "summary": "Capture everything. Remember effortlessly.",
+      "license": "Apache-2.0",
+      "source": "https://github.com/GoreeCloud/memos"
+    },
+    {
+      "id": "com.goreecloud.notify",
+      "name": "Notify",
+      "signer": "fc4df4dabb62f5a19f5671e7fead7ef47facb9b22d7505b19700f4168e57b92d",
+      "summary": "Every important event. One trusted place.",
+      "license": "MIT",
+      "source": "https://github.com/GoreeCloud/notify"
+    }
+  ],
+  "featured": {
+    "id": "com.goreecloud.gallery",
+    "title": "Photos that stay on your phone",
+    "text": "Gallery has no internet access at all."
+  }
+}

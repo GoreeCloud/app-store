@@ -22,3 +22,5 @@ jobs:
           export PYTHONPATH=engines/python-tuf:.
           python -m unittest discover -s tests -v
           python -m unittest tests.test_updater_fetch_target -v
+      - name: The file server gives only what it should
+        run: server/test.sh

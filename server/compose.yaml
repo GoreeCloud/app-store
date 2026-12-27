@@ -1,0 +1,36 @@
+# The store's file server. It has no port of its own: the public web server reaches it through one shared network.
+name: goreecloud-app-store
+services:
+  files:
+    # caddy 2.11.9
+    image: caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+    restart: unless-stopped
+    user: "${STORE_USER:?the numeric user:group that owns the files}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    cpus: 1
+    environment:
+      XDG_CONFIG_HOME: /tmp
+      XDG_DATA_HOME: /tmp
+    tmpfs: ["/tmp:size=8m,mode=1777,noexec,nosuid,nodev"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${STORE_SITE:?the folder with the signed files}:/site:ro
+    networks: [ingress]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/v1/timestamp.json"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: 1m, max-file: "2"}
+networks:
+  ingress:
+    name: goreecloud-app-store-ingress
+    # No way out to the internet from this network.
+    internal: true

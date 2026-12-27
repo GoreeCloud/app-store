@@ -1,0 +1,20 @@
+[Unit]
+Description=App Store: say that the newest app list is still the newest
+After=network.target
+
+[Service]
+Type=oneshot
+# The tool folder is an installed copy of this repository at one reviewed commit.
+WorkingDirectory=%h/.local/share/goreecloud/app-store/tool
+Environment=PYTHONPATH=engines/python-tuf:. PYTHONDONTWRITEBYTECODE=1
+ExecStart=%h/.local/share/goreecloud/app-store/venv/bin/python -m store.publish fresh --key %h/.local/share/goreecloud/app-store/fresh.pem --site %h/.local/share/goreecloud/app-store/site
+UMask=0022
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/goreecloud/app-store/site
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=512M
+TimeoutStartSec=5m

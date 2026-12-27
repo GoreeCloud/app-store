@@ -1,6 +1,6 @@
 # Implemented features
 
-Document revision: rev.1 | Edition: 0.1.0 | Last saved: 2026-12-27T04:45:00+00:00 | Status: Active development record | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.2 | Edition: 0.1.0 | Last saved: 2026-12-27T07:55:00+00:00 | Status: Active development record | Location: docs/IMPLEMENTED FEATURES.md
 
 Only what exists in this source is listed. "Tested" means by the hosted checks of the pull request that added it. Nothing has been released.
 
@@ -20,6 +20,9 @@ Android 12 or later. The debug build is a separate app, `com.goreecloud.appstore
 **The catalog inside the preview is a test catalog.** It is signed during the build with keys that are thrown away. Its facts were read from the real APKs on December 26, 2026.
 
 **Not there yet:** downloads, installing and updating. Their buttons say so when tapped. The preview has no internet permission.
+
+## Publishing
+`python -m store.publish` checks app files, signs the app list and says which list is the newest. It refuses test builds, wrong or shared keys, older versions and files with something private inside. The [file server](../server/README.md) gives phones only the signed files. Tested with made-up apps, and rehearsed with real ones and throwaway keys. **Nothing is deployed, and no real key exists.**
 
 ## Checking a catalog on Linux
 `python -m store` enrolls a trusted root and reads a local signed catalog. It accepts the same files as the Android app. See the [README](../README.md).
