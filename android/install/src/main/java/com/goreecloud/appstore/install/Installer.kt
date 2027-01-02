@@ -41,6 +41,9 @@ fun interface AppFiles {
     fun open(sha256: String): InputStream?
 }
 
+/** Bytes that are free for an app, and how many it needs while it is installed. */
+data class Room(val free: Long, val needed: Long)
+
 /** Where one app is on its way to the phone. */
 sealed interface Step {
     /** Behind another app. Only one is installed at a time. */
@@ -130,10 +133,7 @@ class Installer private constructor(private val context: Context, io: CoroutineD
 
     private suspend fun work(id: String, about: AppDetails, files: AppFiles): Step {
         mayBegin(id, about)
-        folder.mkdirs()
-        // Once here, and once more where Android keeps it. Android counts what it can clear by itself as free.
-        val storage = context.getSystemService(StorageManager::class.java)
-        if (storage.getAllocatableBytes(storage.getUuidForPath(folder)) < about.size * 2 + SPARE_ROOM) throw Stopped(Stop.NO_ROOM)
+        if (room(about).let { it.free < it.needed }) throw Stopped(Stop.NO_ROOM)
         val file = File(folder, "app.apk")
         try {
             get(id, about, files, file)
@@ -145,6 +145,14 @@ class Installer private constructor(private val context: Context, io: CoroutineD
         } finally {
             file.delete()
         }
+    }
+
+    /** The app is here once, and once more where Android keeps it. What Android can clear by itself counts as free. */
+    fun room(about: AppDetails): Room {
+        folder.mkdirs()
+        val storage = context.getSystemService(StorageManager::class.java)
+        val free = try { storage.getAllocatableBytes(storage.getUuidForPath(folder)) } catch (_: IOException) { folder.usableSpace }
+        return Room(free, about.size * 2 + SPARE_ROOM)
     }
 
     private fun mayBegin(id: String, about: AppDetails) {

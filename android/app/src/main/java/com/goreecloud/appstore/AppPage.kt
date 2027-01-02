@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goreecloud.appstore.install.Step
 import com.goreecloud.ui.material3.GoreeCloudTheme
 import com.goreecloud.ui.material3.GoreeExpressiveMenu
 import com.goreecloud.ui.material3.GoreeMenuAction
@@ -47,7 +48,7 @@ import com.goreecloud.ui.material3.GoreeMenuAction
 @Composable
 internal fun AppPage(
     app: ShelfApp, icon: ImageBitmap?, asks: Asks, onBack: () -> Unit, onSource: () -> Unit, onAndroidInfo: () -> Unit,
-    dark: Boolean = isSystemInDarkTheme(),
+    dark: Boolean = isSystemInDarkTheme(), step: Step? = null, ready: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val tint = remember(icon, dark) { softTint(icon, dark) } ?: colors.surfaceVariant
@@ -75,7 +76,7 @@ internal fun AppPage(
             }
         }
         Middle {
-            MainAction(app, asks)
+            MainAction(app, asks, step, ready)
             Text("Passport", Modifier.padding(top = 22.dp).semantics { heading() }, style = SectionTitle, color = colors.onSurface)
             val facts = remember(app) { passport(app) }
             facts.forEachIndexed { index, fact ->
@@ -93,9 +94,9 @@ private fun RoundGlyph(id: Int, says: String, modifier: Modifier, onClick: () ->
     IconButton(onClick, modifier.size(48.dp).semantics { contentDescription = says }) { Glyph(id, 22.dp, MaterialTheme.colorScheme.onSurface) }
 
 @Composable
-private fun MainAction(app: ShelfApp, asks: Asks) = Column(Modifier.fillMaxWidth().padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val size = "About ${sizeText(app.about.size)}. Downloads are coming soon."
-    val (label, line) = when (app.standing) {
+private fun MainAction(app: ShelfApp, asks: Asks, step: Step?, ready: Boolean) = Column(Modifier.fillMaxWidth().padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val size = "About ${sizeText(app.about.size)}. " + if (ready) "Android will ask you to confirm." else "Downloads are coming soon."
+    val (label, line) = if (step != null) "See how it’s going" to stepLine(app, step) else when (app.standing) {
         Standing.NotHere -> "Install" to size
         Standing.UpdateReady -> "Update" to size
         else -> "Open" to standingLine(app)

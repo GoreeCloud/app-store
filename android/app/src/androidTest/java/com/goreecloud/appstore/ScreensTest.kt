@@ -54,6 +54,11 @@ class ScreensTest {
         override fun openApp(id: String) = asked.add("open $id")
         override fun openInfo(id: String) = asked.add("info $id")
         override fun openLink(address: String) = asked.add("link $address")
+        override fun ask(question: android.content.Intent) = asked.add("ask")
+        override fun openSpace() = asked.add("space")
+        override fun openInstallSwitch() = asked.add("switch")
+        override fun mayInstall() = true
+        override fun report() = asked.add("report")
     }
 
     private fun id(name: String) = catalog.first.apps.single { it.name == name }.id
@@ -173,7 +178,7 @@ class ScreensTest {
         rule.waitForIdle()
         rule.onAllNodesWithText(NO_DOWNLOADS).assertCountEquals(1)
         rule.onNodeWithContentDescription("Profile and settings").performClick()
-        rule.onNodeWithText(NO_PROFILE).assertIsDisplayed()
+        rule.onNodeWithText("GoreeCloud Labs").assertIsDisplayed()
         rule.runOnIdle { assertEquals(emptyList<String>(), asked) }
     }
 
@@ -193,5 +198,7 @@ class ScreensTest {
         override fun profile() = Unit
         override fun fromFile() = Unit
         override fun again() = Unit
+        override fun discover() = Unit
+        override fun report() = Unit
     }
 }
