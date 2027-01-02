@@ -55,7 +55,8 @@ fun reasonNotToBegin(about: AppDetails, here: Here?): Stop? = when {
  */
 fun reasonToRefuse(id: String, about: AppDetails, file: FileFacts, android: Int): Stop? = when {
     file.id != id || file.code != about.code || file.signers != setOf(about.signer) -> Stop.NOT_AS_LISTED
-    (file.permissions - about.permissions.toSet() - addedByAndroid(about.permissions)).isNotEmpty() -> Stop.MORE_PERMISSIONS
+    // An app's own permissions, named after itself, only keep other apps out. The signed list leaves them out as well.
+    (file.permissions - about.permissions.toSet() - addedByAndroid(about.permissions)).any { !it.startsWith("$id.") } -> Stop.MORE_PERMISSIONS
     file.oldestAndroid > android -> Stop.NEEDS_NEWER_ANDROID
     else -> null
 }

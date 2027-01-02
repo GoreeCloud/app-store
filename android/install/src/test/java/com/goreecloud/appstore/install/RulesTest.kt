@@ -44,6 +44,8 @@ class RulesTest {
         val photos = about.copy(permissions = listOf("android.permission.READ_MEDIA_IMAGES"))
         assertNull("Android adds this one", judge(file.copy(permissions = setOf("android.permission.READ_MEDIA_IMAGES", some)), photos))
         assertEquals("but only to an app for photos", Stop.MORE_PERMISSIONS, judge(file.copy(permissions = file.permissions + some)))
+        assertNull("almost every app has one of these", judge(file.copy(permissions = file.permissions + "app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")))
+        assertEquals("but not one of another app", Stop.MORE_PERMISSIONS, judge(file.copy(permissions = file.permissions + "apple.SECRETS")))
         assertEquals(Stop.NEEDS_NEWER_ANDROID, judge(file.copy(oldestAndroid = 32)))
     }
 

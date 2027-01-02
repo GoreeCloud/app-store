@@ -27,12 +27,14 @@ MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/androi
 ICON = """<activity android:name="android.app.Activity" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>"""
+# Almost every real app asks for a permission of its own. The signed list leaves it out.
+OWN = SAMPLE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 # Without an icon on the home screen, so Android hides it from the store.
 UNSEEN = SAMPLE + ".unseen"
 # name: (app, version, key, permissions, oldest Android)
 APPS = {
     "first": (SAMPLE, 1, "maker", [], 31),
-    "second": (SAMPLE, 2, "maker", ["android.permission.VIBRATE"], 31),
+    "second": (SAMPLE, 2, "maker", ["android.permission.VIBRATE", OWN], 31),
     "second-by-a-stranger": (SAMPLE, 2, "stranger", ["android.permission.VIBRATE"], 31),
     "for-a-later-android": (SAMPLE, 3, "maker", [], 99),
     "another-app": (SAMPLE + ".other", 2, "maker", [], 31),
@@ -66,7 +68,7 @@ def main(sdk, out):
             seen = run(tools / "apksigner", "verify", "--min-sdk-version", "31", "--print-certs", out / f"{label}.apk")
             (signer,) = set(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", seen))
             data = (out / f"{label}.apk").read_bytes()
-            facts[label] = {"id": app, "code": code, "signer": signer, "sha256": sha256(data).hexdigest(), "size": len(data), "permissions": asks}
+            facts[label] = {"id": app, "code": code, "signer": signer, "sha256": sha256(data).hexdigest(), "size": len(data), "permissions": [one for one in asks if not one.startswith(app + ".")]}
     (out / "apps.json").write_text(json.dumps(facts, indent=1))
     print(f"{len(facts)} made-up apps")
 
