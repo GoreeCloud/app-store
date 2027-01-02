@@ -3,6 +3,7 @@ package com.goreecloud.appstore.install
 import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
 import android.content.pm.Signature
 import java.io.File
 import java.security.MessageDigest
@@ -25,6 +26,9 @@ internal fun readFile(context: Context, file: File): FileFacts {
     return FileFacts(
         info.packageName, info.longVersionCode, signers(info), info.requestedPermissions.orEmpty().toSet(),
         info.applicationInfo?.minSdkVersion ?: throw Stopped(Stop.NOT_AS_LISTED),
+        info.permissions.orEmpty().filter {
+            it.packageName == info.packageName && it.protection == PermissionInfo.PROTECTION_SIGNATURE && it.protectionFlags == 0
+        }.map { it.name }.toSet(),
     )
 }
 

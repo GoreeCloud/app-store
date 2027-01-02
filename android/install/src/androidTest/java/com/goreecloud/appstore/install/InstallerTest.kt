@@ -166,6 +166,10 @@ class InstallerTest {
         assertEquals("another app", Step.StoreStopped(Stop.NOT_AS_LISTED), askAndEnd("another-app"))
         assertEquals("another version", Step.StoreStopped(Stop.NOT_AS_LISTED), askAndEnd("second", maker.copy(code = 5)))
         assertEquals("more than its passport", Step.StoreStopped(Stop.MORE_PERMISSIONS), askAndEnd("second", maker.copy(permissions = emptyList())))
+        for (label in listOf("same-prefix-undeclared", "same-prefix-normal")) {
+            // The signed bytes and signer are correct, but a bad/older passport omitted this request.
+            assertEquals(label, Step.StoreStopped(Stop.MORE_PERMISSIONS), askAndEnd(label, listed(label).copy(permissions = emptyList())))
+        }
         val later = askAndEnd("for-a-later-android")
         // Some Android versions can't read such a file at all. Both answers keep it off the phone.
         assertTrue("$later", later in setOf(Step.StoreStopped(Stop.NEEDS_NEWER_ANDROID), Step.StoreStopped(Stop.NOT_AS_LISTED)))

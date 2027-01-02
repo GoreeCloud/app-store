@@ -1,6 +1,6 @@
 # The store's file server
 
-Document revision: rev.2 | Edition: 0.1.0 | Last saved: 2027-01-02T02:59:57+00:00 | Status: Prepared, not deployed | Location: server/README.md
+Document revision: rev.3 | Edition: 0.1.0 | Last saved: 2027-01-02T08:03:55+00:00 | Status: Prepared, not deployed | Location: server/README.md
 
 It gives phones the signed app list, icons and app files over HTTPS. It has no accounts, uploads, database, analytics or admin page. **It is not running anywhere yet.**
 
@@ -25,7 +25,7 @@ The container can't write to the files, has no port of its own, can't reach the 
 
 ## Publishing
 
-`publish/apps.json` lists the apps and the key that each must be signed with. Version, size, permissions and SHA-256 are read from the file itself.
+`publish/apps.json` lists the apps and the key that each must be signed with. Version, size, every requested permission (including names in the app’s own namespace) and SHA-256 are read from the file itself. A name prefix is not proof of permission ownership.
 
 ```sh
 export PYTHONPATH=engines/python-tuf:.

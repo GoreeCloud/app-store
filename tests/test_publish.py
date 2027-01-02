@@ -93,7 +93,8 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(self.run_it("fresh"), (0, "List 1 is the newest, for the next 7 days.\n"))
         app, = self.as_a_phone()
         self.assertEqual((app.details["code"], app.details["notes"], app.details["test_key"]), (2, "Fewer steps.", False))
-        self.assertEqual(app.details["permissions"], ["android.permission.INTERNET"], "named once, without the app's own")
+        self.assertEqual(app.details["permissions"], ["android.permission.INTERNET", "example.app.OWN"],
+                         "all requested permissions, including names in the app's namespace, named once")
         self.assertEqual((self.site / f"{app.details['sha256']}.apk").read_bytes(), apk.read_bytes())
         self.assertEqual((self.site / f"{app.details['icon']}.png").read_bytes(), PNG)
         self.assertFalse([p.name for p in self.site.iterdir() if p.stat().st_mode & 0o022 or p.name.startswith(".")])

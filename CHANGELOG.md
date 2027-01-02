@@ -1,6 +1,6 @@
 # Changelog
 
-Document revision: rev.9 | Edition: 0.1.0 | Last saved: 2027-01-02T02:59:57+00:00 | Status: Active development record | Location: CHANGELOG.md
+Document revision: rev.10 | Edition: 0.1.0 | Last saved: 2027-01-02T08:03:55+00:00 | Status: Active development record | Location: CHANGELOG.md
 
 Unreleased development foundation, 2026-12-13: imported pinned TUF source and retained notices; original verified catalog reader; hash-locked Linux dependency set; eight first-party and five upstream tests passed. Sandbox first invocation failed because /bin/sh was absent; fixed by explicitly mapping /bin and invoking /usr/bin/sh, reran successfully. Upstream lock contained yanked securesystemslib 1.5.0; replaced with 1.5.1, verified tests. No release, deployment or production data.
 Recommendation: retain test evidence for subsequent changes; acceptance: source revision and exact checks linked to each release.
@@ -22,3 +22,5 @@ CI remediation: hosted run 49141695892 failed without jobs or logs. actionlint f
 2027-01-01 Python 3.13: the public server has it, so its packages are pinned in `requirements-linux-x86_64-py313.lock`. Only the cffi file differs from the 3.12 list. All 45 first-party and 5 upstream tests pass there. At first one failed: a test wrote a sample file with the computer's default permissions, and background jobs use a wider default. The test now sets its own. The tool was not affected.
 
 2027-01-01 Found with the first real app list, before any phone used it: the install code would have refused almost every real app. Such an app asks for a permission named after itself, which only keeps other apps out, and the signed list leaves it out on purpose. The install code called that "more than its passport shows". The made-up test apps had none, so no test noticed. Both sides now follow the same rule, and a made-up app has such a permission.
+
+2027-01-02 permission review: the earlier package-name prefix was not proof that an APK declared a permission; the fixture only requested its same-prefix permission, without defining it. New signed catalogs list all requested permissions. For older catalogs, only a permission actually declared by that APK in its namespace with plain signature protection can be omitted; unnamed or normal-protection lookalikes are refused before Android is asked to install. New synthetic positive and negative tests await hosted qualification. No signing, installation or deployment.
