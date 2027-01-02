@@ -9,6 +9,7 @@ import android.content.pm.PackageInstaller.SessionParams
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.storage.StorageManager
 import android.system.ErrnoException
 import android.system.OsConstants
 import com.goreecloud.appstore.trust.AppDetails
@@ -127,8 +128,9 @@ class Installer private constructor(private val context: Context, io: CoroutineD
     private suspend fun work(id: String, about: AppDetails, files: AppFiles): Step {
         mayBegin(id, about)
         folder.mkdirs()
-        // Once here, and once more where Android keeps it.
-        if (folder.usableSpace < about.size * 2 + SPARE_ROOM) throw Stopped(Stop.NO_ROOM)
+        // Once here, and once more where Android keeps it. Android counts what it can clear by itself as free.
+        val storage = context.getSystemService(StorageManager::class.java)
+        if (storage.getAllocatableBytes(storage.getUuidForPath(folder)) < about.size * 2 + SPARE_ROOM) throw Stopped(Stop.NO_ROOM)
         val file = File(folder, "app.apk")
         try {
             get(id, about, files, file)
