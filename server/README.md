@@ -1,6 +1,6 @@
 # The store's file server
 
-Document revision: rev.1 | Edition: 0.1.0 | Last saved: 2026-12-27T07:40:00+00:00 | Status: Prepared, not deployed | Location: server/README.md
+Document revision: rev.3 | Edition: 0.1.0 | Last saved: 2027-01-02T08:03:55+00:00 | Status: Prepared, not deployed | Location: server/README.md
 
 It gives phones the signed app list, icons and app files over HTTPS. It has no accounts, uploads, database, analytics or admin page. **It is not running anywhere yet.**
 
@@ -25,7 +25,7 @@ The container can't write to the files, has no port of its own, can't reach the 
 
 ## Publishing
 
-`publish/apps.json` lists the apps and the key that each must be signed with. Version, size, permissions and SHA-256 are read from the file itself.
+`publish/apps.json` lists the apps and the key that each must be signed with. Version, size, every requested permission (including names in the app’s own namespace) and SHA-256 are read from the file itself. A name prefix is not proof of permission ownership.
 
 ```sh
 export PYTHONPATH=engines/python-tuf:.
@@ -34,6 +34,8 @@ python -m store.publish list  --apps publish/apps.json --apks FOLDER --tools BUI
 ```
 
 It signs nothing when one app is unfit: a test build, the wrong or a shared key, an older version, a changed file with the same version number, "GoreeCloud" in the name under the icon, or something private inside. That means a private network address, someone's folder, a key, an access token or the address of one of GoreeCloud's own servers. An app with a `hold` reason is left out.
+
+On this server, the packages come from `requirements-linux-x86_64-py313.lock`.
 
 Then the new files go to this server, the snapshot last, and `python -m store.publish fresh` names the list. It first checks the whole list the way a phone would. A daily timer renews it, see `systemd/`.
 

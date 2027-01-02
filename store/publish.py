@@ -364,13 +364,13 @@ def gather(args) -> tuple[list, dict | None]:
 
 def describe(entry: dict, facts: dict, icon: str, before: dict | None, today: date) -> dict:
     """What the list says about an app. Only its words are written by hand. The rest is read from the file."""
-    own = entry["id"] + "."
     details = {
         "summary": entry["summary"], "version": facts["version"], "code": facts["code"], "size": facts["size"],
         "sha256": facts["sha256"], "signer": entry["signer"], "test_key": False, "license": entry["license"], "source": entry["source"],
         # The waiting time counts from the first day that this version was listed.
         "listed": before["listed"] if before and before["code"] == facts["code"] else today.isoformat(),
-        "permissions": [name for name in facts["permissions"] if not name.startswith(own)], "icon": icon,
+        # The prefix of a requested permission does not prove which APK declared it.
+        "permissions": facts["permissions"], "icon": icon,
     }
     if entry.get("notes", {}).get(str(facts["code"])):
         details["notes"] = entry["notes"][str(facts["code"])]

@@ -39,7 +39,11 @@ class Stopped(val why: Stop, cause: Throwable? = null) : Exception(why.name, cau
 data class Here(val code: Long, val signers: Set<String>)
 
 /** What Android reads in a downloaded file. */
-data class FileFacts(val id: String, val code: Long, val signers: Set<String>, val permissions: Set<String>, val oldestAndroid: Int)
+data class FileFacts(
+    val id: String, val code: Long, val signers: Set<String>, val permissions: Set<String>, val oldestAndroid: Int,
+    // Permissions actually declared by this APK with plain signature protection, not names inferred from requests.
+    val ownSignaturePermissions: Set<String> = emptySet(),
+)
 
 /** A reason not to begin, or null. It is asked before the download and again before Android gets the file. */
 fun reasonNotToBegin(about: AppDetails, here: Here?): Stop? = when {
@@ -55,7 +59,10 @@ fun reasonNotToBegin(about: AppDetails, here: Here?): Stop? = when {
  */
 fun reasonToRefuse(id: String, about: AppDetails, file: FileFacts, android: Int): Stop? = when {
     file.id != id || file.code != about.code || file.signers != setOf(about.signer) -> Stop.NOT_AS_LISTED
-    (file.permissions - about.permissions.toSet() - addedByAndroid(about.permissions)).isNotEmpty() -> Stop.MORE_PERMISSIONS
+    // Older signed lists omitted the app's own permissions. Accept only actual signature-only declarations
+    // from this APK in its namespace. A prefix alone cannot establish who declared a permission.
+    (file.permissions - about.permissions.toSet() - addedByAndroid(about.permissions) -
+        file.ownSignaturePermissions.filter { it.startsWith("$id.") }.toSet()).isNotEmpty() -> Stop.MORE_PERMISSIONS
     file.oldestAndroid > android -> Stop.NEEDS_NEWER_ANDROID
     else -> null
 }

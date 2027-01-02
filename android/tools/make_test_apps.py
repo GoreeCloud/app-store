@@ -18,6 +18,7 @@ SAMPLE = "com.goreecloud.appstore.sample"
 PASSWORD = "only-for-made-up-apps"
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{id}" android:versionCode="{code}" android:versionName="{code}.0">
   <uses-sdk android:minSdkVersion="{oldest}" android:targetSdkVersion="36"/>
+  {declares}
   {asks}
   <application android:label="Store Sample" android:hasCode="false" android:allowBackup="false" android:debuggable="true">
     {icon}
@@ -27,12 +28,16 @@ MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/androi
 ICON = """<activity android:name="android.app.Activity" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>"""
+# Older signed lists left out the app's actual signature-only declaration; the name alone is not enough.
+OWN = SAMPLE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 # Without an icon on the home screen, so Android hides it from the store.
 UNSEEN = SAMPLE + ".unseen"
 # name: (app, version, key, permissions, oldest Android)
 APPS = {
     "first": (SAMPLE, 1, "maker", [], 31),
-    "second": (SAMPLE, 2, "maker", ["android.permission.VIBRATE"], 31),
+    "second": (SAMPLE, 2, "maker", ["android.permission.VIBRATE", OWN], 31),
+    "same-prefix-undeclared": (SAMPLE, 2, "maker", [OWN], 31),
+    "same-prefix-normal": (SAMPLE, 2, "maker", [OWN], 31),
     "second-by-a-stranger": (SAMPLE, 2, "stranger", ["android.permission.VIBRATE"], 31),
     "for-a-later-android": (SAMPLE, 3, "maker", [], 99),
     "another-app": (SAMPLE + ".other", 2, "maker", [], 31),
@@ -58,7 +63,11 @@ def main(sdk, out):
                 "-storepass", PASSWORD, "-keyalg", "RSA", "-keysize", "2048", "-validity", "30", "-dname", f"CN=Made-up {key}")
         for label, (app, code, key, asks, oldest) in APPS.items():
             words = "".join(f'<uses-permission android:name="{one}"/>' for one in asks)
-            (work / "AndroidManifest.xml").write_text(MANIFEST.format(id=app, code=code, asks=words, oldest=oldest, icon="" if app == UNSEEN else ICON))
+            # "second" really declares a signature-only permission. The two negative cases either
+            # request the same name with no declaration, or declare it with normal protection.
+            protection = {"second": "signature", "same-prefix-normal": "normal"}.get(label)
+            declares = f'<permission android:name="{OWN}" android:protectionLevel="{protection}"/>' if protection else ""
+            (work / "AndroidManifest.xml").write_text(MANIFEST.format(id=app, code=code, asks=words, declares=declares, oldest=oldest, icon="" if app == UNSEEN else ICON))
             run(tools / "aapt2", "link", "--manifest", work / "AndroidManifest.xml", "-I", platform, "-o", work / "plain.apk")
             run(tools / "zipalign", "-f", "4", work / "plain.apk", work / "even.apk")
             run(tools / "apksigner", "sign", "--ks", work / f"{key}.p12", "--ks-pass", f"pass:{PASSWORD}", "--min-sdk-version", "31",
@@ -66,7 +75,7 @@ def main(sdk, out):
             seen = run(tools / "apksigner", "verify", "--min-sdk-version", "31", "--print-certs", out / f"{label}.apk")
             (signer,) = set(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", seen))
             data = (out / f"{label}.apk").read_bytes()
-            facts[label] = {"id": app, "code": code, "signer": signer, "sha256": sha256(data).hexdigest(), "size": len(data), "permissions": asks}
+            facts[label] = {"id": app, "code": code, "signer": signer, "sha256": sha256(data).hexdigest(), "size": len(data), "permissions": [one for one in asks if not (label == "second" and one == OWN)]}
     (out / "apps.json").write_text(json.dumps(facts, indent=1))
     print(f"{len(facts)} made-up apps")
 

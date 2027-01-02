@@ -44,6 +44,13 @@ class RulesTest {
         val photos = about.copy(permissions = listOf("android.permission.READ_MEDIA_IMAGES"))
         assertNull("Android adds this one", judge(file.copy(permissions = setOf("android.permission.READ_MEDIA_IMAGES", some)), photos))
         assertEquals("but only to an app for photos", Stop.MORE_PERMISSIONS, judge(file.copy(permissions = file.permissions + some)))
+        val own = "app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        val asksOwn = file.copy(permissions = file.permissions + own)
+        assertEquals("a prefix alone proves nothing", Stop.MORE_PERMISSIONS, judge(asksOwn))
+        assertNull("an actual signature-only declaration preserves older signed lists", judge(asksOwn.copy(ownSignaturePermissions = setOf(own))))
+        assertNull("new signed lists can name every requested permission", judge(asksOwn, about.copy(permissions = about.permissions + own)))
+        assertEquals("not one of another app even if it is declared", Stop.MORE_PERMISSIONS,
+            judge(file.copy(permissions = file.permissions + "apple.SECRETS", ownSignaturePermissions = setOf("apple.SECRETS"))))
         assertEquals(Stop.NEEDS_NEWER_ANDROID, judge(file.copy(oldestAndroid = 32)))
     }
 

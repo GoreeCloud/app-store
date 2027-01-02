@@ -1,6 +1,6 @@
 # Implemented features
 
-Document revision: rev.3 | Edition: 0.1.0 | Last saved: 2027-01-02T02:05:34+00:00 | Status: Active development record | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.4 | Edition: 0.1.0 | Last saved: 2027-01-02T08:03:55+00:00 | Status: Active development record | Location: docs/IMPLEMENTED FEATURES.md
 
 Only what exists in this source is listed. "Tested" means by the hosted checks of the pull request that added it. Nothing has been released.
 
@@ -11,7 +11,7 @@ Android 12 or later. The debug build is a separate app, `com.goreecloud.appstore
 | --- | --- |
 | Setup in three steps | A welcome, Android's own switch for installing apps, and how apps should update. The choices are saved on the phone. Nothing uses the update choice yet, except the three-day wait in lists |
 | Discover | One featured app, a flat list, and search by name and purpose |
-| App page with a passport | Who must have signed it, license and source, what Android lets it do, internet use, and every permission by name. Each line opens to say more |
+| App page with a passport | Who must have signed it, license and source, what Android lets it do, internet use, and every requested permission by name. Each line opens to say more. For an older signed list, only a same-namespace permission that the APK itself declares with plain signature protection may be omitted; this check awaits hosted qualification. |
 | Library | The catalog's apps that are on this phone, their versions, and whether each one is signed with the right key |
 | Updates | Ready, waiting on purpose, and updated earlier. The apps in the bag look around when there is nothing to do |
 | Signed catalog | The app shows nothing from a catalog that isn't signed, has run out, was changed or is older than the last one. Icons are checked by their SHA-256 |
