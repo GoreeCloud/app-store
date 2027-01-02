@@ -1,6 +1,6 @@
 # Security
 
-Document revision: rev.6 | Edition: 0.1.0 | Last saved: 2027-01-02T02:05:34+00:00 | Status: Active development record | Location: SECURITY.md
+Document revision: rev.7 | Edition: 0.1.0 | Last saved: 2027-01-02T02:43:24+00:00 | Status: Active development record | Location: SECURITY.md
 
 Preview only. No live network API, installer, key generation service, publication, credentials or real package ingestion. Trust root must be independently provisioned; new updater per refresh with exclusive protected persistent cache. Untrusted repository URLs, trust roots and artifact paths must not reach this adapter. Target bytes verified before JSON parsing; strict schema and bounded inputs. No claim of full TUF trust lifecycle qualification.
 Threats: compromised publishers, malicious artifacts, replay, freeze, rollback, cache races, key theft, malicious metadata, cross-tenant leakage and unauthorized deployment. Require scoped Identity, independent signing, key rotation/revocation, secure storage, logs without secrets, native permission boundaries, SBOM and dependency scans.
@@ -32,3 +32,13 @@ Owner-private state and explicit root digest enrollment; an existing or incomple
 - **AI server token and key:** what is typed stays on the page and is gone when it closes. Nothing is saved or sent, and it is not in the state that Android writes to disk. A test checks that.
 - **Reports:** a changed file or list is a security problem. The button opens the private form of GoreeCloud Support on GitHub, and says that it needs an account. The store sends nothing by itself.
 - **Without a connection:** only a list that was already accepted is shown, and only until the store is closed. After any other refusal nothing is shown.
+
+## Report a problem
+
+Security problems in App Store go to **GoreeCloud Support**, like those of every GoreeCloud product. Please don't open a public issue.
+
+1. Open the [private form](https://github.com/GoreeCloud/support/security/advisories/new). Only GoreeCloud can read what you write there. You need a GitHub account.
+2. Write "App Store", and the version or the commit.
+3. Say what happens and how to make it happen again. Leave out passwords, keys and personal data, yours and those of other people.
+
+Support has no server of its own yet. Until it has, this form on GitHub takes its place.
