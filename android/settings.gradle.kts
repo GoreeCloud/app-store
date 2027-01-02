@@ -24,4 +24,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "GoreeCloudAppStore"
-include(":trust", ":app")
+include(":trust", ":install", ":app")
