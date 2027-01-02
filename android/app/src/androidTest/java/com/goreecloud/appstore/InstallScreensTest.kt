@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -80,6 +82,13 @@ class InstallScreensTest {
     }
     private val gallery by lazy { shelf().apps.single { it.name == "Gallery" } }
     private fun now(step: Step) { rule.runOnIdle { made.steps.update { it + (gallery.id to step) } }; rule.waitForIdle() }
+
+    private fun getGallery() {
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("All apps"))
+        rule.onNodeWithText("All apps").performClick()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Get Gallery"))
+        rule.onNodeWithContentDescription("Get Gallery").performClick()
+    }
 
     private fun picture(name: String) {
         rule.waitForIdle()
@@ -143,8 +152,7 @@ class InstallScreensTest {
 
     @Test fun walksAnAppToThePhone() {
         store()
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Get Gallery"))
-        rule.onNodeWithContentDescription("Get Gallery").performClick()
+        getGallery()
         rule.onNodeWithText("Gallery is next").assertIsDisplayed()
         now(Step.Getting(gallery.about.size / 2, gallery.about.size))
         rule.onNodeWithText("Getting Gallery").assertIsDisplayed()
@@ -168,8 +176,7 @@ class InstallScreensTest {
 
     @Test fun cancelingGoesBackAndSaysSo() {
         store()
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Get Gallery"))
-        rule.onNodeWithContentDescription("Get Gallery").performClick()
+        getGallery()
         rule.onNodeWithText("Cancel").performScrollTo().performClick()
         rule.onNodeWithText("Canceled. Nothing was changed.").assertIsDisplayed()
         rule.onNodeWithText("Gallery is next").assertDoesNotExist()
@@ -177,8 +184,7 @@ class InstallScreensTest {
 
     @Test fun refusalsSayWhatToDoNext() {
         store()
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Get Gallery"))
-        rule.onNodeWithContentDescription("Get Gallery").performClick()
+        getGallery()
         now(Step.StoreStopped(Stop.CHANGED))
         rule.onNodeWithText("Report this").performScrollTo().performClick()
         now(Step.StoreStopped(Stop.NO_ROOM))
@@ -194,7 +200,7 @@ class InstallScreensTest {
     @Test fun updatesShowHowFarTheyAre() {
         store(shelf("Gallery", "Notify"), Place.Updates)
         rule.onNodeWithText("Update all").performClick()
-        now(Step.Getting(gallery.about.size * 64 / 100, gallery.about.size))
+        now(Step.Getting((gallery.about.size * 64 + 99) / 100, gallery.about.size))
         rule.onNodeWithText("64%").assertIsDisplayed()
         picture("6-updates-on-the-way")
         rule.runOnIdle { assertEquals(listOf("start Gallery", "start Notify"), asked) }
@@ -225,7 +231,10 @@ class InstallScreensTest {
         val restart = StateRestorationTester(rule)
         restart.setContent { StoreTheme(false) { AiPage({}, {}) } }
         rule.onNodeWithContentDescription("Access token").performTextInput("made-up-token")
-        rule.onNodeWithText("made-up-token").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Access token").fetchSemanticsNode().config.let {
+            assertTrue("screen readers treat it as a secret", SemanticsProperties.Password in it)
+            assertEquals("only dots are drawn", "•".repeat(13), it[SemanticsProperties.EditableText].text)
+        }
         restart.emulateSavedInstanceStateRestore()
         rule.onNodeWithText("Hidden after saving").assertExists()
     }

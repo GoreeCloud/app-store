@@ -1,10 +1,10 @@
 # Implemented features
 
-Document revision: rev.2 | Edition: 0.1.0 | Last saved: 2026-12-27T07:55:00+00:00 | Status: Active development record | Location: docs/IMPLEMENTED FEATURES.md
+Document revision: rev.3 | Edition: 0.1.0 | Last saved: 2027-01-02T02:05:34+00:00 | Status: Active development record | Location: docs/IMPLEMENTED FEATURES.md
 
 Only what exists in this source is listed. "Tested" means by the hosted checks of the pull request that added it. Nothing has been released.
 
-## Android preview, 0.1.0-dev.1
+## Android preview, 0.1.0-dev.2
 Android 12 or later. The debug build is a separate app, `com.goreecloud.appstore.preview`.
 
 | What | How it works now |
@@ -15,11 +15,14 @@ Android 12 or later. The debug build is a separate app, `com.goreecloud.appstore
 | Library | The catalog's apps that are on this phone, their versions, and whether each one is signed with the right key |
 | Updates | Ready, waiting on purpose, and updated earlier. The apps in the bag look around when there is nothing to do |
 | Signed catalog | The app shows nothing from a catalog that isn't signed, has run out, was changed or is older than the last one. Icons are checked by their SHA-256 |
+| An app's way to the phone | One page for every step and every ending, with the real steps of `android/install`. The app drops into the bag, the handle fills up with the download, and the finished app pops out. Updates show a bar in the list |
+| Settings | Only on Wi-Fi and Android's install switch work. Profile, How apps update, Labs and Screenshots say how things are. AI can be filled in but not saved. The pages behind How apps update, Screenshots, Support and About say that they are still being made |
+| Problems | No connection, a refused list, an empty library and the wait for the list each have a page of their own. A list that was accepted earlier stays readable without a connection until the store is closed |
 | Light and dark, reduced motion | Follows Android |
 
 **The catalog inside the preview is a test catalog.** It is signed during the build with keys that are thrown away. Its facts were read from the real APKs on December 26, 2026.
 
-**Not there yet:** downloads, installing and updating. Their buttons say so when tapped. The preview has no internet permission.
+**Not there yet:** downloads. The preview has no address to get apps from and no internet permission, so Install and Update say so when tapped. The pages for installing were tested with made-up steps, and the installing code by itself with made-up apps.
 
 ## Publishing
 `python -m store.publish` checks app files, signs the app list and says which list is the newest. It refuses test builds, wrong or shared keys, older versions and files with something private inside. The [file server](../server/README.md) gives phones only the signed files. Tested with made-up apps, and rehearsed with real ones and throwaway keys. **Nothing is deployed, and no real key exists.**

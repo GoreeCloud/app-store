@@ -105,7 +105,11 @@ internal fun StoreApp(
         Unit
     }
     val notice = say
-    val go = { to: String -> above = above - to + to }
+    val go = { to: String ->
+        // A message about the page before could cover a button on the next one.
+        notices.currentSnackbarData?.dismiss()
+        above = above - to + to
+    }
     val goBack = {
         above.lastOrNull()?.takeIf { it.startsWith(WAY) }?.let { installs.seen(it.removePrefix(WAY)) }
         above = above.dropLast(1)

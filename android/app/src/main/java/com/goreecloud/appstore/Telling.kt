@@ -43,7 +43,7 @@ internal fun tell(app: ShelfApp, step: Step, room: Room): Telling? {
             listOf(LISTED, Stage(Mark3.Next, "Get the file"), Stage(Mark3.Next, "Check every byte and its key"), Stage(Mark3.Next, "Android asks you")), other = cancel, fill = 0f)
         is Step.Getting -> {
             val part = (step.done.toFloat() / step.size).coerceIn(0f, 1f)
-            Telling(BagLook.Getting, "$name sits in the bag. Its handle is ${(part * 100).toInt()} percent full", "Getting $name", "You can keep looking around.",
+            Telling(BagLook.Getting, "$name sits in the bag. Its handle is ${percentOf(step)} percent full", "Getting $name", "You can keep looking around.",
                 listOf(LISTED, Stage(Mark3.Now, "Getting the file", partText(step.done, step.size)), Stage(Mark3.Next, "Check every byte and its key"), Stage(Mark3.Next, "Android asks you")), other = cancel, fill = part)
         }
         Step.Checking -> Telling(BagLook.Getting, "$name sits in the full bag", "Checking $name", "You can keep looking around.",
@@ -120,6 +120,9 @@ internal fun stepLine(app: ShelfApp, step: Step): String {
         is Step.StoreStopped, is Step.AndroidRefused -> "Not installed. Tap to see why"
     }
 }
+
+/** Whole percent of the download, rounded down, so 100 means that all of it is here. */
+internal fun percentOf(step: Step.Getting) = (step.done * 100 / step.size).coerceIn(0, 100)
 
 /** How far it is, from 0 to 1. Only the download can be measured. */
 internal fun stepPart(step: Step): Float? = when (step) {

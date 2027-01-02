@@ -58,6 +58,7 @@ class TellingTest {
     @Test fun listsShowOnlyWhatCanBeMeasured() {
         assertEquals("Getting 0.3.0", stepLine(app, Step.Getting(1, 2)))
         assertEquals(0.5f, stepPart(Step.Getting(1, 2))!!, 0f)
+        assertEquals("never 100 before all of it is here", 99L, percentOf(Step.Getting(999_999, 1_000_000)))
         assertNull(stepPart(Step.StoreStopped(Stop.CHANGED)))
     }
 

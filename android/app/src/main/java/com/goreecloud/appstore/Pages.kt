@@ -225,7 +225,7 @@ internal fun LazyListScope.appList(apps: List<ShelfApp>, icons: Map<String, Imag
         if (!last) Divider()
     }
 
-private fun percent(step: Step) = "${((stepPart(step) ?: 0f) * 100).toInt()}%"
+private fun percent(step: Step.Getting) = "${percentOf(step)}%"
 
 /** An update on its way: how far it is, and a bar below. The words open its page. */
 @Composable

@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goreecloud.appstore.trust.Refusal
+import com.goreecloud.ui.material3.GoreeCloudTheme
 
 /** While the list is being checked, when it can't be reached, and when it was refused. */
 internal fun LazyListScope.notOpen(shelf: Shelf, asks: Asks, now: Long = System.currentTimeMillis()) {
@@ -104,7 +107,7 @@ private fun Checking() {
                 Ghost(180.dp, 20.dp)
                 for (row in 0..2) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Box(Modifier.size(52.dp).background(colors.surfaceVariant, RoundedCornerShape(16.dp)))
+                        Box(Modifier.size(52.dp).background(ghostColor(), RoundedCornerShape(16.dp)))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Ghost(132.dp + 22.dp * row, 15.dp)
                             Ghost(176.dp - 14.dp * row, 12.dp)
@@ -119,4 +122,7 @@ private fun Checking() {
 }
 
 @Composable
-private fun Ghost(width: Dp, height: Dp) = Box(Modifier.width(width).height(height).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape))
+private fun Ghost(width: Dp, height: Dp) = Box(Modifier.width(width).height(height).background(ghostColor(), CircleShape))
+
+@Composable
+private fun ghostColor() = if (GoreeCloudTheme.colors.canvas.luminance() < 0.5f) Color(0xFF2E3440) else Color(0xFFDDE3EE)
