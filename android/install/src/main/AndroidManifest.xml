@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only asks Android. Android asks the person, every time. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Android hides other apps, also the ones that this store installed. This shows those with an icon on the home screen. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+    </queries>
+    <application>
+        <!-- Android's answers. No other app can reach it. -->
+        <receiver android:name=".InstallAnswer" android:exported="false"/>
+    </application>
+</manifest>

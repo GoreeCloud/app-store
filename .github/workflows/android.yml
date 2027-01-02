@@ -40,15 +40,17 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager --install "platforms;android-37.1" "build-tools;36.0.0"
+      - name: Make small made-up apps with new keys
+        run: python android/tools/make_test_apps.py "$ANDROID_HOME" android/install/build/test-apps
       - name: Unit tests, lint and build
         working-directory: android
-        run: gradle --no-daemon :trust:testDebugUnitTest :app:testDebugUnitTest :trust:lintDebug :app:lintDebug :app:assembleDebug :trust:assembleDebugAndroidTest :app:assembleDebugAndroidTest
+        run: gradle --no-daemon :trust:testDebugUnitTest :install:testDebugUnitTest :app:testDebugUnitTest :trust:lintDebug :install:lintDebug :app:lintDebug :app:assembleDebug :trust:assembleDebugAndroidTest :install:assembleDebugAndroidTest :app:assembleDebugAndroidTest
       - name: Enable KVM on the disposable runner
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: The catalog check and the app on Android
+      - name: The catalog check, installing and the app on Android
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: ${{ matrix.api-level }}
@@ -56,13 +58,13 @@ jobs:
           arch: x86_64
           profile: pixel_6
           working-directory: android
-          script: gradle --no-daemon --continue :trust:connectedDebugAndroidTest :app:connectedDebugAndroidTest
+          script: gradle --no-daemon --continue :trust:connectedDebugAndroidTest :install:connectedDebugAndroidTest :app:connectedDebugAndroidTest
       - name: Count what ran
         if: always()
         run: |
           python3 - <<'E'
           import glob, xml.etree.ElementTree as X
-          for where in ("trust/build/test-results", "app/build/test-results", "trust/build/outputs/androidTest-results", "app/build/outputs/androidTest-results"):
+          for where in [f"{part}/build/{kind}" for kind in ("test-results", "outputs/androidTest-results") for part in ("trust", "install", "app")]:
               total = [0, 0, 0]
               for path in glob.glob(f"android/{where}/**/TEST-*.xml", recursive=True):
                   root = X.parse(path).getroot()

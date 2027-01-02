@@ -1,6 +1,6 @@
 # Security
 
-Document revision: rev.4 | Edition: 0.1.0 | Last saved: 2026-12-27T07:55:00+00:00 | Status: Active development record | Location: SECURITY.md
+Document revision: rev.5 | Edition: 0.1.0 | Last saved: 2027-01-02T00:30:12+00:00 | Status: Active development record | Location: SECURITY.md
 
 Preview only. No live network API, installer, key generation service, publication, credentials or real package ingestion. Trust root must be independently provisioned; new updater per refresh with exclusive protected persistent cache. Untrusted repository URLs, trust roots and artifact paths must not reach this adapter. Target bytes verified before JSON parsing; strict schema and bounded inputs. No claim of full TUF trust lifecycle qualification.
 Threats: compromised publishers, malicious artifacts, replay, freeze, rollback, cache races, key theft, malicious metadata, cross-tenant leakage and unauthorized deployment. Require scoped Identity, independent signing, key rotation/revocation, secure storage, logs without secrets, native permission boundaries, SBOM and dependency scans.
@@ -21,3 +21,9 @@ Owner-private state and explicit root digest enrollment; an existing or incomple
 - **Going back:** the tool never names an older list than the one before. Phones refuse it as well.
 - **What it can't stop:** someone who controls the server can stop the downloads, or keep phones on the current list until it runs out after 7 days.
 - **Private things in public files:** every app file is searched for private network addresses, folders of a computer, keys, access tokens and GoreeCloud's own servers. This finds known shapes, not every secret.
+
+## Installing, January 1, 2027, not used by the app yet
+- **Two checks before Android's own:** the whole file against the signed list, and what Android reads in it: name, version, key and permissions. An app that asks for more than its passport shows is refused.
+- **Android's answers:** they come to a receiver that no other app can reach, with a random token for each install. An answer without it is ignored.
+- **The person decides:** the store always asks Android to ask. It never removes an app to make room for another.
+- **What it can't stop:** someone with full control of the phone, or a bad version that was signed and listed.
