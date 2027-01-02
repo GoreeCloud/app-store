@@ -2,6 +2,7 @@ package com.goreecloud.appstore
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goreecloud.appstore.install.Step
 import com.goreecloud.appstore.trust.Featured
 import com.goreecloud.appstore.trust.Refusal
 
@@ -55,12 +57,14 @@ internal interface Asks {
     fun profile()
     fun fromFile()
     fun again()
+    fun discover()
+    fun report()
 }
 
 private const val FIRST_LOOK = 6
 
 @Composable
-internal fun Discover(shelf: Shelf, asks: Asks, list: LazyListState, padding: PaddingValues) {
+internal fun Discover(shelf: Shelf, asks: Asks, list: LazyListState, padding: PaddingValues, steps: Map<String, Step> = emptyMap()) {
     var typed by rememberSaveable { mutableStateOf("") }
     var all by rememberSaveable { mutableStateOf(false) }
     PageList(list, padding) {
@@ -82,17 +86,17 @@ internal fun Discover(shelf: Shelf, asks: Asks, list: LazyListState, padding: Pa
                     }
                 }
             }
-            appList(if (all) apps else apps.take(FIRST_LOOK), shelf.icons, asks) { it.about.summary }
+            appList(if (all) apps else apps.take(FIRST_LOOK), shelf.icons, asks, steps) { it.about.summary }
         } else {
             val found = search(shelf.apps, typed)
             if (found.isEmpty()) item("none") { Middle { Text("No app matches “${typed.trim()}”.", Modifier.padding(top = 24.dp), style = Body) } }
-            appList(found, shelf.icons, asks) { it.about.summary }
+            appList(found, shelf.icons, asks, steps) { it.about.summary }
         }
     }
 }
 
 @Composable
-internal fun Library(shelf: Shelf, asks: Asks, list: LazyListState, padding: PaddingValues) {
+internal fun Library(shelf: Shelf, asks: Asks, list: LazyListState, padding: PaddingValues, steps: Map<String, Step> = emptyMap()) {
     var everywhere by rememberSaveable { mutableStateOf(false) }
     PageList(list, padding) {
         item("title") { Middle { PageHeader("Library", asks::profile) } }
@@ -108,18 +112,23 @@ internal fun Library(shelf: Shelf, asks: Asks, list: LazyListState, padding: Pad
                         Modifier.padding(top = 20.dp), style = Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+        } else if (shelf.here.isEmpty()) {
+            item("empty") {
+                MiddleWords(BagLook.Empty, "An open, empty bag with three places for apps", "Your bag is empty",
+                    "No GoreeCloud apps are on this phone yet. What you get from the store shows up here.", "Find your first app", Weight.Main, asks::discover)
+            }
         } else {
             item("count") {
                 Middle { Text(librarySummary(shelf.here), Modifier.padding(top = 20.dp, bottom = 4.dp), style = Body, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            appList(shelf.here, shelf.icons, asks) { standingLine(it) }
+            appList(shelf.here, shelf.icons, asks, steps) { standingLine(it) }
             item("file") { Middle { Pill("Install from a file or a nearby device", Weight.Bare, asks::fromFile, Modifier.padding(top = 8.dp), side = 0.dp, style = words(16.sp, 600, 1.3)) } }
         }
     }
 }
 
 @Composable
-internal fun Updates(shelf: Shelf, asks: Asks, list: LazyListState, padding: PaddingValues, now: Long = System.currentTimeMillis()) {
+internal fun Updates(shelf: Shelf, asks: Asks, list: LazyListState, padding: PaddingValues, steps: Map<String, Step> = emptyMap(), now: Long = System.currentTimeMillis()) {
     PageList(list, padding) {
         item("title") { Middle { PageHeader("Updates", asks::profile) } }
         if (shelf !is Shelf.Open) {
@@ -137,7 +146,8 @@ internal fun Updates(shelf: Shelf, asks: Asks, list: LazyListState, padding: Pad
                 }
             }
             rows(shelf.ready, "ready") { app, last ->
-                AppRow(app, shelf.icons[app.id], app.about.notes ?: "Version ${app.about.version}", { asks.page(app.id) }, lines = 3) {
+                val step = steps[app.id]
+                if (step != null) StepRow(app, shelf.icons[app.id], step) { asks.page(app.id) } else AppRow(app, shelf.icons[app.id], app.about.notes ?: "Version ${app.about.version}", { asks.page(app.id) }, lines = 3) {
                     Pill("Update", Weight.Outline, { asks.install(app.id) }, says = "Update ${app.name}", side = 16.dp)
                 }
                 if (!last) Divider()
@@ -161,7 +171,8 @@ internal fun Updates(shelf: Shelf, asks: Asks, list: LazyListState, padding: Pad
                 }
             }
             rows(shelf.waiting, "waiting") { app, last ->
-                AppRow(app, shelf.icons[app.id], days((app.standing as Standing.Waiting).days) + " left", { asks.page(app.id) },
+                val step = steps[app.id]
+                if (step != null) StepRow(app, shelf.icons[app.id], step) { asks.page(app.id) } else AppRow(app, shelf.icons[app.id], days((app.standing as Standing.Waiting).days) + " left", { asks.page(app.id) },
                     lineColor = com.goreecloud.ui.material3.GoreeCloudTheme.colors.warning) {
                     Pill("Get it now", Weight.Bare, { asks.install(app.id) }, says = "Update ${app.name} now", side = 8.dp)
                 }
@@ -195,14 +206,17 @@ internal fun Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.out
 private fun LazyListScope.rows(apps: List<ShelfApp>, part: String, row: @Composable LazyItemScope.(ShelfApp, Boolean) -> Unit) =
     items(apps.size, { "$part ${apps[it].id}" }) { index -> Middle { row(apps[index], index == apps.lastIndex) } }
 
-private fun LazyListScope.appList(apps: List<ShelfApp>, icons: Map<String, ImageBitmap>, asks: Asks, line: (ShelfApp) -> String) =
+internal fun LazyListScope.appList(apps: List<ShelfApp>, icons: Map<String, ImageBitmap>, asks: Asks, steps: Map<String, Step>, actions: Boolean = true, line: (ShelfApp) -> String) =
     rows(apps, "app") { app, last ->
         val ready = app.standing == Standing.UpdateReady
         val colors = MaterialTheme.colorScheme
-        val words = line(app)
+        val step = steps[app.id]
+        val words = if (step == null) line(app) else stepLine(app, step)
         val news = ready && words == standingLine(app)
         AppRow(app, icons[app.id], words, { asks.page(app.id) }, lineColor = if (news) colors.primary else colors.onSurfaceVariant, lineWeight = if (news) 600 else 400) {
             when {
+                step is Step.Getting -> Text(percent(step), style = ButtonWords, color = colors.onPrimaryContainer)
+                step != null || !actions -> Unit
                 app.here == null -> Pill("Get", Weight.Soft, { asks.install(app.id) }, says = "Get ${app.name}")
                 ready -> Pill("Update", Weight.Main, { asks.install(app.id) }, says = "Update ${app.name}", side = 16.dp)
                 app.here.canOpen -> Pill("Open", Weight.Outline, { asks.openApp(app.id) }, says = "Open ${app.name}")
@@ -211,20 +225,28 @@ private fun LazyListScope.appList(apps: List<ShelfApp>, icons: Map<String, Image
         if (!last) Divider()
     }
 
-/** While the catalog is being checked, and when it was refused. */
-private fun LazyListScope.notOpen(shelf: Shelf, asks: Asks) = item("not open") {
-    Middle {
-        if (shelf is Shelf.Closed) {
-            val (title, line) = refusalWords(shelf.why)
-            Text(title, Modifier.padding(top = 28.dp).semantics { heading() }, style = SectionTitle)
-            Text(line, Modifier.padding(top = 8.dp, bottom = 16.dp), style = Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Pill("Try again", Weight.Soft, asks::again)
-        } else Text("Checking the app list…", Modifier.padding(top = 28.dp), style = Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun percent(step: Step.Getting) = "${percentOf(step)}%"
+
+/** An update on its way: how far it is, and a bar below. The words open its page. */
+@Composable
+private fun StepRow(app: ShelfApp, icon: ImageBitmap?, step: Step, onOpen: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClickLabel = "See how it’s going", onClick = onOpen).heightIn(min = 72.dp).padding(vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+) {
+    val colors = MaterialTheme.colorScheme
+    AppIcon(icon, 52.dp)
+    Column(Modifier.weight(1f)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(app.name, Modifier.weight(1f), style = RowTitle, color = colors.onSurface)
+            if (step is Step.Getting) Text(percent(step), style = RowLine, color = colors.onSurfaceVariant)
+        }
+        Text(stepLine(app, step), style = RowLine, color = colors.onSurfaceVariant)
+        stepPart(step)?.let { part -> Box(Modifier.padding(top = 8.dp)) { Bar(part, "${app.name}: ${stepLine(app, step)}", 8.dp, colors.primary) } }
     }
 }
 
 internal fun refusalWords(why: Refusal): Pair<String, String> = when (why) {
-    Refusal.NOT_SIGNED -> "The app list isn’t genuine" to "It isn’t signed by the store’s keys, so nothing from it is shown."
+    Refusal.NOT_SIGNED -> "The app list isn’t genuine" to "It isn’t signed by the store’s keys, so nothing from it is shown. The apps on your phone are not affected."
     Refusal.CHANGED -> "The app list was changed" to "It isn’t what was signed, so nothing from it is shown."
     Refusal.OLDER -> "The app list is an old one" to "This phone has already seen a newer list, so nothing from this one is shown."
     Refusal.OUT_OF_DATE -> "The app list has run out" to "It is past its last day. Install a newer version of the store, and check that the phone’s date is right."

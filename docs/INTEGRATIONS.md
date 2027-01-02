@@ -1,6 +1,6 @@
 # Integrations
 
-Document revision: rev.1 | Edition: 0.1.0 | Last saved: 2026-12-27T04:45:00+00:00 | Status: Active development record | Location: docs/INTEGRATIONS.md
+Document revision: rev.2 | Edition: 0.1.0 | Last saved: 2027-01-02T02:05:34+00:00 | Status: Active development record | Location: docs/INTEGRATIONS.md
 
 | System | State | Notes |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Document revision: rev.1 | Edition: 0.1.0 | Last saved: 2026-12-27T04:45:00+00:0
 | Open Sync | Planned | The app list and choices, encrypted, only if turned on |
 | Wardveil | Planned | Findings about an app, shown in its passport |
 | GoreeShield | Planned | What an app can do, checked against its own privacy record |
-| APK Installer | Opens it | "Install from a file" opens APK Installer when it is on the phone. Its install code will be reused |
+| APK Installer | Opens it | "Install from a file" opens APK Installer when it is on the phone. Its install code is reused in `android/install` |
 | Android | In use | Versions and signing certificates of the catalog's apps. The full list of apps is never asked for |
 | TUF, through sigstore-tuf and python-tuf | In use | See [the import register](../IMPORTS.md) |
 

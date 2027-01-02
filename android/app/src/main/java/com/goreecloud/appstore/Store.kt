@@ -30,8 +30,8 @@ import kotlinx.coroutines.withContext
 /** What the screens show. */
 internal sealed interface Shelf {
     data object Opening : Shelf
-    /** The catalog was refused. Nothing from it is shown. */
-    data class Closed(val why: Refusal) : Shelf
+    /** The catalog was refused. Nothing from it is shown. [last] is an earlier one, accepted at [at], when the new one only can't be reached. */
+    data class Closed(val why: Refusal, val last: Open? = null, val at: Long = 0) : Shelf
     data class Open(val apps: List<ShelfApp>, val featured: Featured?, val icons: Map<String, ImageBitmap>) : Shelf {
         val here = apps.filter { it.here != null }
         val ready = apps.filter { it.standing == Standing.UpdateReady }
@@ -40,11 +40,17 @@ internal sealed interface Shelf {
     }
 }
 
+/** The apps to look at, also without a connection. */
+internal val Shelf.list: Shelf.Open? get() = this as? Shelf.Open ?: (this as? Shelf.Closed)?.last
+
 internal class Store(application: Application) : AndroidViewModel(application) {
     val choices = Choices(application)
+    /** There is no address to get apps from yet, so nothing can be downloaded. */
+    val installs: Installs = AndroidInstalls(application, files = null)
     var shelf by mutableStateOf<Shelf>(Shelf.Opening)
         private set
     private var known: Pair<Catalog, Map<String, ImageBitmap>>? = null
+    private var knownAt = 0L
 
     init {
         open()
@@ -52,15 +58,18 @@ internal class Store(application: Application) : AndroidViewModel(application) {
 
     /** Checks the catalog again from the start. */
     fun open() {
+        val before = shelf.list
         shelf = Shelf.Opening
         viewModelScope.launch {
             shelf = try {
                 val found = withContext(Dispatchers.IO) { readCatalog(getApplication<Application>()) }
                 known = found
+                knownAt = System.currentTimeMillis()
                 arrange(found)
             } catch (e: CatalogRefused) {
                 known = null
-                Shelf.Closed(e.refusal)
+                // A list that was fine before stays readable when only the connection is gone. After a refusal it doesn't.
+                if (e.refusal == Refusal.UNREACHABLE) Shelf.Closed(e.refusal, before, knownAt) else Shelf.Closed(e.refusal)
             }
         }
     }

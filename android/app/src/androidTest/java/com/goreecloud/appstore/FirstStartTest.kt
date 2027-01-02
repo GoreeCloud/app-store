@@ -31,7 +31,7 @@ class FirstStartTest {
             rule.onNodeWithText("Look around first").performScrollTo().performClick()
             rule.waitUntilAtLeastOneExists(hasText("Ready for your phone"), 20_000)
             rule.onNodeWithContentDescription("Library").performClick()
-            rule.onNodeWithText("No GoreeCloud apps are on this phone yet.").assertIsDisplayed()
+            rule.onNodeWithText("Your bag is empty").assertIsDisplayed()
             rule.onNodeWithContentDescription("Updates").performClick()
             rule.onNodeWithText("All up to date").assertIsDisplayed()
         }

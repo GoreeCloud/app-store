@@ -4,7 +4,9 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.storage.StorageManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -37,7 +39,10 @@ internal class MainActivity : ComponentActivity(), Android {
                         isAppearanceLightNavigationBars = choices.setupDone && !dark
                     }
                 }
-                if (choices.setupDone) StoreApp(store.shelf, this, store::open) else {
+                if (choices.setupDone) StoreApp(
+                    store.shelf, this, store::open, installs = store.installs, plan = choices.plan, onlyWifi = choices.onlyWifi,
+                    onWifi = choices::chooseOnlyWifi, onChanged = store::lookAgain, returns = returns,
+                ) else {
                     var step by rememberSaveable { mutableIntStateOf(1) }
                     var asked by rememberSaveable { mutableIntStateOf(-1) }
                     LaunchedEffect(returns) {
@@ -69,6 +74,15 @@ internal class MainActivity : ComponentActivity(), Android {
     override fun openApp(id: String) = packageManager.getLaunchIntentForPackage(id)?.let(::start) ?: false
     override fun openInfo(id: String) = start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageAddress(id)))
     override fun openLink(address: String) = start(Intent(Intent.ACTION_VIEW, address.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
+
+    override fun ask(question: Intent) = start(question)
+    override fun openSpace() = start(Intent(StorageManager.ACTION_MANAGE_STORAGE))
+    override fun openInstallSwitch() = start(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageAddress(packageName)))
+    override fun mayInstall() = packageManager.canRequestPackageInstalls()
+    override fun report(): Boolean {
+        Toast.makeText(this, "GoreeCloud Support’s private form. It needs a GitHub account.", Toast.LENGTH_LONG).show()
+        return openLink("https://github.com/GoreeCloud/support/security/advisories/new")
+    }
 
     private fun packageAddress(id: String): Uri = Uri.fromParts("package", id, null)
 

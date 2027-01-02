@@ -11,8 +11,8 @@ android {
         applicationId = "com.goreecloud.appstore"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0-dev.1"
+        versionCode = 2
+        versionName = "0.1.0-dev.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -44,6 +44,7 @@ tasks.named("preBuild") {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(project(":trust"))
+    implementation(project(":install"))
     implementation("com.goreecloud.ui:gc-ui-compose:1.3.0")
     implementation("androidx.activity:activity-compose:1.13.0")
     testImplementation("junit:junit:4.13.2")

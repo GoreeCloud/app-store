@@ -1,10 +1,10 @@
 # App Store for Android
 
-The Android app, in Kotlin and Jetpack Compose, for Android 12 and later. It has three parts: `app` has the screens, `trust` decides whether a catalog can be believed, and `install` gets an app and hands it to Android. The screens don't use `install` yet, so the preview can't download or install.
+The Android app, in Kotlin and Jetpack Compose, for Android 12 and later. It has three parts: `app` has the screens, `trust` decides whether a catalog can be believed, and `install` gets an app and hands it to Android. The screens show the steps of `install`, but there is no address to get apps from yet, so the preview can't download or install.
 
 ## What `app` does
 
-It shows the approved screens: setup, Discover, an app's page with its passport, Library and Updates. Everything it says about an app comes from the signed catalog or from Android itself.
+It shows the approved screens: setup, Discover, an app's page with its passport, an app's way to the phone, Library, Updates, settings, and what to do when something is wrong. Everything it says about an app comes from the signed catalog or from Android itself.
 
 - **The catalog is inside the app.** `tools/make_preview_catalog.py` signs [`catalog/apps.json`](catalog/apps.json) before every build, with new keys that are never saved.
 - **It asks only about apps in the catalog.** It never asks Android for the full list.

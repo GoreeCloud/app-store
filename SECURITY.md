@@ -1,6 +1,6 @@
 # Security
 
-Document revision: rev.5 | Edition: 0.1.0 | Last saved: 2027-01-02T00:30:12+00:00 | Status: Active development record | Location: SECURITY.md
+Document revision: rev.6 | Edition: 0.1.0 | Last saved: 2027-01-02T02:05:34+00:00 | Status: Active development record | Location: SECURITY.md
 
 Preview only. No live network API, installer, key generation service, publication, credentials or real package ingestion. Trust root must be independently provisioned; new updater per refresh with exclusive protected persistent cache. Untrusted repository URLs, trust roots and artifact paths must not reach this adapter. Target bytes verified before JSON parsing; strict schema and bounded inputs. No claim of full TUF trust lifecycle qualification.
 Threats: compromised publishers, malicious artifacts, replay, freeze, rollback, cache races, key theft, malicious metadata, cross-tenant leakage and unauthorized deployment. Require scoped Identity, independent signing, key rotation/revocation, secure storage, logs without secrets, native permission boundaries, SBOM and dependency scans.
@@ -27,3 +27,8 @@ Owner-private state and explicit root digest enrollment; an existing or incomple
 - **Android's answers:** they come to a receiver that no other app can reach, with a random token for each install. An answer without it is ignored.
 - **The person decides:** the store always asks Android to ask. It never removes an app to make room for another.
 - **What it can't stop:** someone with full control of the phone, or a bad version that was signed and listed.
+
+## Settings and reports, January 1, 2027
+- **AI server token and key:** what is typed stays on the page and is gone when it closes. Nothing is saved or sent, and it is not in the state that Android writes to disk. A test checks that.
+- **Reports:** a changed file or list is a security problem. The button opens the private form of GoreeCloud Support on GitHub, and says that it needs an account. The store sends nothing by itself.
+- **Without a connection:** only a list that was already accepted is shown, and only until the store is closed. After any other refusal nothing is shown.
