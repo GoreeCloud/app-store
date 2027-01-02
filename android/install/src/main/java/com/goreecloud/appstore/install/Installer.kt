@@ -51,13 +51,16 @@ sealed interface Step {
     data class AndroidAsks(val question: Intent, val shown: Boolean = false) : Step
     /** Android has the file and is working. */
     data object Installing : Step
+    /** The store looked: the listed version with the listed key is on the phone. */
     data object Installed : Step
+    /** Android says that it's installed, but hides the app, so the store couldn't look. Apps without an icon are like this. */
+    data object InstalledUnseen : Step
     /** The person said no, to the store or to Android. Nothing changed. */
     data object Canceled : Step
     data class StoreStopped(val why: Stop) : Step
     data class AndroidRefused(val why: Refused, val code: String) : Step
 
-    val isOver get() = this is Installed || this is Canceled || this is StoreStopped || this is AndroidRefused
+    val isOver get() = this is Installed || this is InstalledUnseen || this is Canceled || this is StoreStopped || this is AndroidRefused
 }
 
 /**
@@ -211,9 +214,11 @@ class Installer private constructor(private val context: Context, io: CoroutineD
 
     /** Android's word is not repeated as it is. The store looks at the phone before it says "installed". */
     private fun ending(id: String, about: AppDetails, status: Int, detail: String?): Step = when (status) {
-        PackageInstaller.STATUS_SUCCESS ->
-            if (readHere(context, id) == Here(about.code, setOf(about.signer))) Step.Installed
-            else Step.AndroidRefused(Refused.NOT_CONFIRMED, "Status 0")
+        PackageInstaller.STATUS_SUCCESS -> when (readHere(context, id)) {
+            Here(about.code, setOf(about.signer)) -> Step.Installed
+            null -> Step.InstalledUnseen
+            else -> Step.AndroidRefused(Refused.NOT_CONFIRMED, "Status 0")
+        }
         PackageInstaller.STATUS_FAILURE_ABORTED -> Step.Canceled
         else -> Step.AndroidRefused(whyAndroidRefused(status, detail), listOfNotNull("Status $status", androidReason(detail)).joinToString(" · "))
     }

@@ -21,19 +21,25 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.FixMethodOrder
 import org.junit.Test
+import org.junit.rules.TestName
+import org.junit.runners.MethodSorters
 
 /**
  * Installs made-up apps through Android's real question, on an emulator that is thrown away.
  * It stops at once on a real phone, because it installs and removes apps.
  */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class InstallerTest {
+    @get:org.junit.Rule val name = TestName()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val screen = UiDevice.getInstance(instrumentation)
     private val installer = Installer.of(context)
     private val made = JSONObject(asset("apps.json").decodeToString())
     private val sample = "com.goreecloud.appstore.sample"
+    private val unseen = "$sample.unseen"
     private var opened = 0
 
     private fun asset(name: String) = instrumentation.context.assets.open(name).use { it.readBytes() }
@@ -67,11 +73,11 @@ class InstallerTest {
     }
 
     /** Shows Android's own question and taps one of its two buttons. */
-    private fun answer(yes: Boolean) {
-        val asks = await("Android's question") { it is Step.AndroidAsks || it!!.isOver } as Step.AndroidAsks
+    private fun answer(yes: Boolean, id: String = sample) {
+        val asks = await("Android's question", id) { it is Step.AndroidAsks || it!!.isOver } as Step.AndroidAsks
         context.startActivity(asks.question.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        installer.asked(sample)
-        assertTrue((installer.steps.value[sample] as Step.AndroidAsks).shown)
+        installer.asked(id)
+        assertTrue((installer.steps.value[id] as Step.AndroidAsks).shown)
         val button = By.res("android", if (yes) "button1" else "button2").pkg(Pattern.compile(".*packageinstaller"))
         val found = screen.wait(Until.findObject(button.enabled(true)), 60_000)
         if (found == null) throw AssertionError("Android's question never came. In front: ${screen.currentPackageName}")
@@ -92,15 +98,18 @@ class InstallerTest {
     @Before fun begin() {
         check(Build.HARDWARE in setOf("ranchu", "goldfish")) { "only for an emulator" }
         shell("settings put global hide_error_dialogs 1")
-        shell("appops set ${context.packageName} REQUEST_INSTALL_PACKAGES allow")
+        // Android closes an app when this permission is taken back, and a test with it. So the test without it runs first.
+        if (name.methodName != "aWaitsForThePermissionInAndroidsSettings") shell("appops set ${context.packageName} REQUEST_INSTALL_PACKAGES allow")
         clear()
     }
 
     @After fun clear() {
-        installer.cancel(sample)
-        SystemClock.sleep(300)
-        installer.seen(sample)
-        shell("pm uninstall $sample")
+        for (id in listOf(sample, unseen)) {
+            installer.cancel(id)
+            SystemClock.sleep(300)
+            installer.seen(id)
+            shell("pm uninstall $id")
+        }
         screen.pressHome()
     }
 
@@ -174,8 +183,20 @@ class InstallerTest {
         assertEquals(1L, readHere(context, sample)!!.code)
     }
 
-    @Test fun waitsForThePermissionInAndroidsSettings() {
-        shell("appops set ${context.packageName} REQUEST_INSTALL_PACKAGES deny")
+    /** Android hides an app without an icon. The store then says what it knows, and Android still keeps strangers out. */
+    @Test fun saysWhenItCannotSeeAnAppAndAndroidRefusesAStranger() {
+        assertTrue(installer.install(unseen, listed("unseen"), gives("unseen")))
+        answer(yes = true, unseen)
+        assertEquals(Step.InstalledUnseen, end(unseen))
+        assertTrue(installer.install(unseen, listed("unseen-by-a-stranger"), gives("unseen-by-a-stranger")))
+        if (await("Android's question or its refusal", unseen) { it is Step.AndroidAsks || it!!.isOver } is Step.AndroidAsks) answer(yes = true, unseen)
+        val end = end(unseen)
+        assertEquals("$end", Refused.OTHER_KEY, (end as Step.AndroidRefused).why)
+        assertEquals("package:$unseen versionCode:1", shell("pm list packages --show-versioncode $unseen"))
+    }
+
+    @Test fun aWaitsForThePermissionInAndroidsSettings() {
+        assertFalse("the test itself works", context.packageManager.canRequestPackageInstalls())
         assertEquals(Step.StoreStopped(Stop.NOT_ALLOWED), askAndEnd("first"))
         assertEquals(0, opened)
     }

@@ -20,12 +20,15 @@ MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/androi
   <uses-sdk android:minSdkVersion="{oldest}" android:targetSdkVersion="36"/>
   {asks}
   <application android:label="Store Sample" android:hasCode="false" android:allowBackup="false" android:debuggable="true">
-    <activity android:name="android.app.Activity" android:exported="true">
-      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-    </activity>
+    {icon}
   </application>
 </manifest>
 """
+ICON = """<activity android:name="android.app.Activity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>"""
+# Without an icon on the home screen, so Android hides it from the store.
+UNSEEN = SAMPLE + ".unseen"
 # name: (app, version, key, permissions, oldest Android)
 APPS = {
     "first": (SAMPLE, 1, "maker", [], 31),
@@ -33,6 +36,8 @@ APPS = {
     "second-by-a-stranger": (SAMPLE, 2, "stranger", ["android.permission.VIBRATE"], 31),
     "for-a-later-android": (SAMPLE, 3, "maker", [], 99),
     "another-app": (SAMPLE + ".other", 2, "maker", [], 31),
+    "unseen": (UNSEEN, 1, "maker", [], 31),
+    "unseen-by-a-stranger": (UNSEEN, 2, "stranger", [], 31),
 }
 
 
@@ -53,7 +58,7 @@ def main(sdk, out):
                 "-storepass", PASSWORD, "-keyalg", "RSA", "-keysize", "2048", "-validity", "30", "-dname", f"CN=Made-up {key}")
         for label, (app, code, key, asks, oldest) in APPS.items():
             words = "".join(f'<uses-permission android:name="{one}"/>' for one in asks)
-            (work / "AndroidManifest.xml").write_text(MANIFEST.format(id=app, code=code, asks=words, oldest=oldest))
+            (work / "AndroidManifest.xml").write_text(MANIFEST.format(id=app, code=code, asks=words, oldest=oldest, icon="" if app == UNSEEN else ICON))
             run(tools / "aapt2", "link", "--manifest", work / "AndroidManifest.xml", "-I", platform, "-o", work / "plain.apk")
             run(tools / "zipalign", "-f", "4", work / "plain.apk", work / "even.apk")
             run(tools / "apksigner", "sign", "--ks", work / f"{key}.p12", "--ks-pass", f"pass:{PASSWORD}", "--min-sdk-version", "31",

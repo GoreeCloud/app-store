@@ -44,7 +44,7 @@ The rules are those of [The Update Framework](https://theupdateframework.io). [s
 2. **Get the file.** It reads exactly the listed number of bytes, and the SHA-256 must be the listed one.
 3. **Look inside.** Name, version and key are the listed ones, and the file asks for no permission that its passport doesn't show.
 4. **Hand it to Android,** with the bytes checked once more on the way. Android asks the person.
-5. **Look at the phone.** It says "installed" only when the listed version with the listed key is really there.
+5. **Look at the phone.** It says "installed" only when the listed version with the listed key is really there. Android hides apps that have no icon on the home screen. For those, the store says that it couldn't look.
 
 An update goes over the old version, so Android keeps the app's data. The store never removes an app. A refusal before step 4 means that Android was given nothing. Its session and answer handling come from [APK Installer](https://github.com/GoreeCloud/apk-installer).
 
