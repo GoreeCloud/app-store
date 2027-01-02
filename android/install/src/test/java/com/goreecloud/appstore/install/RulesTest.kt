@@ -33,14 +33,17 @@ class RulesTest {
     }
 
     @Test fun refusesAFileThatIsNotWhatTheListSays() {
-        fun judge(facts: FileFacts, added: Set<String> = emptySet()) = reasonToRefuse("app", about, facts, 31, added)
+        fun judge(facts: FileFacts, listed: AppDetails = about) = reasonToRefuse("app", listed, facts, 31)
         assertNull(judge(file))
         assertNull("asking for less is fine", judge(file.copy(permissions = emptySet())))
         for (other in listOf(file.copy(id = "app.other"), file.copy(code = 1), file.copy(code = 3), file.copy(signers = setOf(stranger)),
             file.copy(signers = setOf(key, stranger)), file.copy(signers = emptySet()))) assertEquals("$other", Stop.NOT_AS_LISTED, judge(other))
         val more = file.copy(permissions = file.permissions + "android.permission.CAMERA")
         assertEquals(Stop.MORE_PERMISSIONS, judge(more))
-        assertNull("Android added it", judge(more, setOf("android.permission.CAMERA")))
+        val some = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+        val photos = about.copy(permissions = listOf("android.permission.READ_MEDIA_IMAGES"))
+        assertNull("Android adds this one", judge(file.copy(permissions = setOf("android.permission.READ_MEDIA_IMAGES", some)), photos))
+        assertEquals("but only to an app for photos", Stop.MORE_PERMISSIONS, judge(file.copy(permissions = file.permissions + some)))
         assertEquals(Stop.NEEDS_NEWER_ANDROID, judge(file.copy(oldestAndroid = 32)))
     }
 

@@ -52,13 +52,23 @@ fun reasonNotToBegin(about: AppDetails, here: Here?): Stop? = when {
 
 /**
  * Compares what is inside a file with what the signed list says about it. Null when everything matches.
- * [added] are permissions that Android itself adds for apps like this one, and that no app wrote down.
  */
-fun reasonToRefuse(id: String, about: AppDetails, file: FileFacts, android: Int, added: Set<String> = emptySet()): Stop? = when {
+fun reasonToRefuse(id: String, about: AppDetails, file: FileFacts, android: Int): Stop? = when {
     file.id != id || file.code != about.code || file.signers != setOf(about.signer) -> Stop.NOT_AS_LISTED
-    (file.permissions - about.permissions.toSet() - added).isNotEmpty() -> Stop.MORE_PERMISSIONS
+    (file.permissions - about.permissions.toSet() - addedByAndroid(about.permissions)).isNotEmpty() -> Stop.MORE_PERMISSIONS
     file.oldestAndroid > android -> Stop.NEEDS_NEWER_ANDROID
     else -> null
+}
+
+private const val ANDROIDS = "android.permission."
+
+/**
+ * Permissions that Android adds by itself to what an app asks for. Android adds more to apps made for versions
+ * before 13. This list leaves those out on purpose, so such an app is refused instead of waved through.
+ */
+fun addedByAndroid(listed: List<String>): Set<String> = buildSet {
+    if (ANDROIDS + "READ_MEDIA_IMAGES" in listed || ANDROIDS + "READ_MEDIA_VIDEO" in listed) add(ANDROIDS + "READ_MEDIA_VISUAL_USER_SELECTED")
+    if (ANDROIDS + "WRITE_EXTERNAL_STORAGE" in listed) add(ANDROIDS + "READ_EXTERNAL_STORAGE")
 }
 
 /**

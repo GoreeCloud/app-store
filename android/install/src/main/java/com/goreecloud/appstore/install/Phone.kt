@@ -4,9 +4,6 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
-import android.os.Build
-import android.permission.PermissionManager
-import com.goreecloud.appstore.trust.AppDetails
 import java.io.File
 import java.security.MessageDigest
 
@@ -30,17 +27,6 @@ internal fun readFile(context: Context, file: File): FileFacts {
         info.applicationInfo?.minSdkVersion ?: throw Stopped(Stop.NOT_AS_LISTED),
     )
 }
-
-/** Permissions that Android adds by itself, because the app asks for an older or wider one that is in the list. */
-internal fun addedByAndroid(context: Context, about: AppDetails): Set<String> {
-    val asked = about.permissions.toSet()
-    val split = context.getSystemService(PermissionManager::class.java).splitPermissions
-        .filter { it.splitPermission in asked }.flatMap { it.newPermissions }
-    val somePhotos = if (Build.VERSION.SDK_INT >= 34 && asked.any { it in PHOTOS }) listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED") else emptyList()
-    return (split + somePhotos).toSet()
-}
-
-private val PHOTOS = setOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO")
 
 @Suppress("DEPRECATION")
 private fun signers(info: PackageInfo): Set<String> {

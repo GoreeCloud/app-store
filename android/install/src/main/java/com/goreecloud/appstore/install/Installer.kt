@@ -133,7 +133,7 @@ class Installer private constructor(private val context: Context, io: CoroutineD
         try {
             get(id, about, files, file)
             show(id, Step.Checking)
-            reasonToRefuse(id, about, readFile(context, file), Build.VERSION.SDK_INT, addedByAndroid(context, about))?.let { throw Stopped(it) }
+            reasonToRefuse(id, about, readFile(context, file), Build.VERSION.SDK_INT)?.let { throw Stopped(it) }
             // The phone may have changed during a long download.
             mayBegin(id, about)
             return handOver(id, about, file)
