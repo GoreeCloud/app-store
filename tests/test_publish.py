@@ -30,6 +30,8 @@ ENTRY = {"id": "example.app", "name": "Example", "signer": OWN, "summary": "Does
 
 class PublishTests(unittest.TestCase):
     def setUp(self):
+        # The files made here must not depend on how the computer is set up.
+        self.addCleanup(os.umask, os.umask(0o022))
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
