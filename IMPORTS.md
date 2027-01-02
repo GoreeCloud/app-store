@@ -1,6 +1,6 @@
 # Import register
 
-Document revision: rev.5 | Edition: 0.1.0 | Last saved: 2026-12-27T04:45:00+00:00 | Status: Active development record | Location: IMPORTS.md
+Document revision: rev.6 | Edition: 0.1.0 | Last saved: 2027-01-02T00:30:12+00:00 | Status: Active development record | Location: IMPORTS.md
 
 Python TUF v7.0.1, upstream https://github.com/theupdateframework/python-tuf, commit 49eb1da48c58cf0cbb0f2e490f7ad39fbd8c1f15; GitHub commit signature verification returned valid. Imported unmodified via git archive: tuf/, LICENSE, LICENSE-MIT, README.md, pyproject.toml, requirements/pinned.txt, tests/__init__.py, tests/utils.py, tests/repository_simulator.py, tests/test_updater_fetch_target.py. Excluded examples, docs, unrelated tests and CI/release tooling; no production credentials, binaries or historical product code. Upstream copyright and both licenses retained. Original code Apache-2.0. Runtime lock is restricted to CPython 3.12 Linux x86-64 and hashes downloaded wheels. Upstream securesystemslib 1.5.0 yanked; substituted 1.5.1 per upstream corrective release, no vendor source patch. Dependencies: cffi 2.1.1 (MIT-0), cryptography 50.0.0 (Apache-2.0 OR BSD-3-Clause), pycparser 3.0 (BSD-3-Clause), securesystemslib 1.5.1 (MIT), urllib3 2.8.0 (MIT); metadata inspected, full transitive/bundled rights and advisory review remains before distribution of runtime artifacts.
 Targeted source inspection covered file/network paths, verification, expiry/rollback controls and dependency metadata; not a complete security audit. 24 first-party and five upstream target-fetch tests passed offline; 70 additional trust-related tests passed on the exact upstream checkout. Full upstream suite, signed release asset verification, SBOM, vulnerability gate, performance, reproducible builds and runtime qualification outstanding.
@@ -29,3 +29,6 @@ The web clients that sigstore-tuf brings are left out. The source of its updater
 
 ## December 26: app icons in the preview catalog
 `android/catalog/icons` holds the approved icons of 18 GoreeCloud apps, 192 pixels wide. They were rendered from `products/*/app-icon.svg` in [brand-assets](https://github.com/GoreeCloud/brand-assets). The drawings in `android/app/src/main/res/drawable` were converted from the approved App Store drawings and icon. The icons and names are GoreeCloud's marks. The code license does not cover them.
+
+## January 1, 2027: installing
+The session and answer handling in `android/install` was adapted from GoreeCloud's own [APK Installer](https://github.com/GoreeCloud/apk-installer), commit 5c7762c, MIT: `InstallController.kt`, `InstallDoctor.kt` and `ApkInspector.kt`. New published packages: kotlinx-coroutines-android 1.10.2 (Apache-2.0), and for tests only AndroidX UI Automator 2.3.0 (Apache-2.0). OSV listed no known vulnerability for either on January 1, 2027.

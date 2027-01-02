@@ -1,6 +1,6 @@
 # App Store for Android
 
-The Android app, in Kotlin and Jetpack Compose, for Android 12 and later. It has two parts: `app` has the screens, and `trust` decides whether a catalog can be believed. There are no downloads and no installing yet.
+The Android app, in Kotlin and Jetpack Compose, for Android 12 and later. It has three parts: `app` has the screens, `trust` decides whether a catalog can be believed, and `install` gets an app and hands it to Android. The screens don't use `install` yet, so the preview can't download or install.
 
 ## What `app` does
 
@@ -36,6 +36,20 @@ The rules are those of [The Update Framework](https://theupdateframework.io). [s
 
 **Publishing a catalog:** use consistent snapshots and ECDSA P-256 keys. Ed25519 keys are refused.
 
+## What `install` does
+
+`Installer` takes one app at a time through these steps, and says which one it is at:
+
+1. **May it begin?** The person has allowed the store in Android's settings. An app that is already here has the listed key and an older version.
+2. **Get the file.** It reads exactly the listed number of bytes, and the SHA-256 must be the listed one.
+3. **Look inside.** Name, version and key are the listed ones, and the file asks for no permission that its passport doesn't show.
+4. **Hand it to Android,** with the bytes checked once more on the way. Android asks the person.
+5. **Look at the phone.** It says "installed" only when the listed version with the listed key is really there.
+
+An update goes over the old version, so Android keeps the app's data. The store never removes an app. A refusal before step 4 means that Android was given nothing. Its session and answer handling come from [APK Installer](https://github.com/GoreeCloud/apk-installer).
+
+**Missing:** a source on the network, a download that goes on when the store is closed, and updates without a question.
+
 ## Limits
 
 - The library is a release candidate. The store can't be called Stable before its final version is used and tested.
@@ -53,6 +67,7 @@ The test catalogs are signed with new keys on every run, by a different library 
 PYTHONPATH=engines/python-tuf python android/tools/make_test_catalogs.py android/trust/build/test-catalogs/catalogs
 PYTHONPATH=engines/python-tuf:. python android/tools/make_preview_catalog.py android/app/build/preview-catalog
 cd android
+python3 tools/make_test_apps.py "$ANDROID_HOME" install/build/test-apps
 gradle testDebugUnitTest            # on this computer
 gradle connectedDebugAndroidTest    # on an emulator, never on a real phone
 gradle :app:assembleDebug           # the preview app
